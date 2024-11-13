@@ -331,6 +331,7 @@ class BlitzballManager:
         if len(remaining) != 0:
             await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!")
             return
+        await interaction.respond(f"you have completed season {season.proper_name}!")
         pass
 
 ################################################################################
