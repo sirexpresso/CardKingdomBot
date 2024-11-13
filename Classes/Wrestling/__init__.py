@@ -1,0 +1,1 @@
+from .wrestling import wred
