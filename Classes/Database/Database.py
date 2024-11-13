@@ -1,0 +1,88 @@
+from __future__ import annotations
+
+import os
+from typing import TYPE_CHECKING, Any, Dict, List
+
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, Engine
+from sqlalchemy.orm import sessionmaker, Session
+
+from .DatabaseInserter import DatabaseInserter
+from .DatabaseDeleter import DatabaseDeleter
+from .DatabaseUpdater import DatabaseUpdater
+from .DatabaseLoader import DatabaseLoader
+
+if TYPE_CHECKING:
+    from Classes import CWTBot
+################################################################################
+
+__all__ = ("Database", )
+
+################################################################################
+class Database:
+
+    __slots__ = (
+        "_state",
+        "_inserter",
+        "_updater",
+        "_deleter",
+        "_loader",
+        "_engine",
+        "_session",
+    )
+
+################################################################################
+    def __init__(self, state: CWTBot) -> None:
+
+        self._state: CWTBot = state
+
+        load_dotenv()
+        self._engine: Engine = create_engine(
+            os.getenv("DATABASE_URL")
+            if os.getenv("DEBUG") == "True"
+            else os.getenv("DATABASE_URL"),
+            pool_size=30,
+            max_overflow=0,
+            pool_pre_ping=True,
+            pool_timeout=30
+        )
+        self._session = sessionmaker(autocommit=False, autoflush=False, bind=self._engine)
+
+        self._inserter: DatabaseInserter = DatabaseInserter(self)
+        self._updater: DatabaseUpdater = DatabaseUpdater(self)
+        self._deleter: DatabaseDeleter = DatabaseDeleter(self)
+        self._loader: DatabaseLoader = DatabaseLoader(self)
+
+################################################################################
+    @property
+    def insert(self) -> DatabaseInserter:
+
+        return self._inserter
+
+################################################################################
+    @property
+    def update(self) -> DatabaseUpdater:
+
+        return self._updater
+
+################################################################################
+    @property
+    def delete(self) -> DatabaseDeleter:
+
+        return self._deleter
+
+################################################################################
+    def _get_db(self) -> Session:
+
+        db = self._session()
+        try:
+            return db
+        finally:
+            db.close()
+
+################################################################################
+    def load_all(self) -> List[Dict[str, Any]]:
+
+        return self._loader.load_all()
+
+################################################################################

@@ -1,0 +1,336 @@
+from __future__ import annotations
+
+from datetime import datetime
+import os
+from io import BytesIO
+
+from typing import TYPE_CHECKING, List, TypeVar, Any, Dict, Optional
+
+import requests
+from PIL import Image, UnidentifiedImageError
+from discord import Embed, Interaction, File, User, TextChannel, SelectOption
+
+from Classes.Core.LazyLoadable import LazyChannel
+from UI.Common import FroggeSelectView
+from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView
+from Utilities import Utilities as U
+from .CardManager import CardManager
+from .CollectionManager import CollectionManager
+from ..Enums import Weekday, CardRarity
+
+if TYPE_CHECKING:
+    from Classes import CWTBot, GuildData, TradingCard, Season
+################################################################################
+
+__all__ = ("BlitzballManager",)
+
+BM = TypeVar("BM", bound="BlitzballManager")
+
+################################################################################
+class BlitzballManager:
+
+    __slots__ = (
+        "_state",
+        "_match_days",
+        "_cards_mgr",
+        "_collections",
+        "_log_channel"
+    )
+
+################################################################################
+    def __init__(self, state: GuildData) -> None:
+
+        self._state: GuildData = state
+        self._match_days: List[Weekday] = []
+
+        self._cards_mgr: CardManager = CardManager(self)
+        self._collections: CollectionManager = CollectionManager(self)
+        self._log_channel: LazyChannel = LazyChannel(self, None)
+
+################################################################################
+    def load_all(self, data: Dict[str, Any]) -> None:
+
+        self._match_days = [Weekday(d) for d in data["match_days"]]
+
+        self._cards_mgr.load_all(data["cards"])
+        self._collections.load_all(data["collections"])
+        self._log_channel = LazyChannel(self, data["log_channel_id"])
+        print("Done")
+
+################################################################################
+    @property
+    def bot(self) -> CWTBot:
+
+        return self._state.bot
+
+################################################################################
+    @property
+    def guild(self) -> GuildData:
+
+        return self._state
+
+################################################################################
+    @property
+    def guild_id(self) -> int:
+
+        return self._state.guild_id
+
+################################################################################
+    @property
+    async def log_channel(self) -> TextChannel:
+
+        return await self._log_channel.get()
+
+    @log_channel.setter
+    def log_channel(self, value: Optional[TextChannel]) -> None:
+
+        self._log_channel.set(value)
+
+################################################################################
+    @property
+    def card_manager(self) -> CardManager:
+
+        return self._cards_mgr
+
+################################################################################
+    @property
+    def match_days(self) -> List[Weekday]:
+
+        self._match_days.sort(key=lambda d: d.value)
+        return self._match_days
+
+    @match_days.setter
+    def match_days(self, value: List[Weekday]) -> None:
+
+        self._match_days = value
+        self.update()
+
+################################################################################
+    def update(self) -> None:
+
+        self.bot.db.update.tcg_manager(self)
+
+################################################################################
+    def to_dict(self) -> Dict[str, Any]:
+
+        return {
+            "match_days": [d.value for d in self._match_days],
+            "log_channel_id": self._log_channel.id
+        }
+
+################################################################################
+    async def status(self) -> Embed:
+
+        description = (
+            "__**Match Days**__\n"
+        )
+        description += (
+            "\n".join(f"• {d.proper_name}" for d in self.match_days)
+        ) if self.match_days else "`No Match Days Set`"
+        description += (
+            "\n__**Log Channel**__\n"
+        )
+
+        log_channel = await self.log_channel
+        description += (
+            log_channel.mention if log_channel is not None else "`Not Set`"
+        )
+
+        return U.make_embed(
+            title="Blitzball Manager",
+            description=description,
+        )
+
+################################################################################
+    async def menu(self, interaction: Interaction) -> None:
+
+        embed = await self.status()
+        view = BlitzballManagerMenuView(interaction.user, self)
+
+        await interaction.respond(embed=embed, view=view)
+        await view.wait()
+
+################################################################################
+    async def set_match_days(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Set Match Days",
+            description=(
+                "Please select the days of the week you would like to have matches on."
+            )
+        )
+        view = FroggeSelectView(interaction.user, Weekday.select_options(), multi_select=True)
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        self.match_days = [Weekday(int(d)) for d in view.value]
+
+################################################################################
+    async def card_management_menu(self, interaction: Interaction) -> None:
+
+        await self._cards_mgr.menu(interaction)
+
+################################################################################
+    async def booster(self, interaction: Interaction) -> None:
+
+        if datetime.now().weekday() not in [d.value for d in self.match_days]:
+            await interaction.respond("Blitzball matches are not scheduled for today.", ephemeral=True)
+            return
+
+        prompt = U.make_embed(
+            title="__Open Booster Pack__",
+            description=(
+                "Please select the type of booster pack you would like to open."
+            )
+        )
+        view = BoosterPackOpenView(interaction.user)
+
+        await interaction.respond(embed=prompt, view=view, ephemeral=True)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        season, inter = view.value
+        await self._collections.open_booster(inter, season)
+
+################################################################################
+    async def generate_cards_image(self, cards: List[TradingCard]) -> str:
+
+        slot_width = 150
+        slot_height = 210
+
+        canvas_width = slot_width * len(cards)
+        canvas_height = slot_height
+        canvas = Image.new('RGBA', (canvas_width, canvas_height), (255, 255, 255, 0))  # Transparent background
+
+        for i, card in enumerate(cards):
+            if not card.image:
+                continue
+
+            try:
+                # Download the card image from the URL
+                response = requests.get(card.image)
+                card_image = Image.open(BytesIO(response.content))
+            except UnidentifiedImageError:
+                continue
+            else:
+                # Resize the card image to fit within the slot
+                card_image = card_image.resize((slot_width, slot_height))
+
+            # Calculate the position to paste the card on the canvas
+            position = (i * slot_width, 0)
+            try:
+                canvas.paste(card_image, position, card_image)
+            except ValueError:
+                pass
+
+        filepath = f"TestFile.png"
+        canvas.save(filepath)
+
+        file = File(filepath)
+        dump = await self.bot._img_dump.send(file=file)
+
+        try:
+            os.remove(filepath)
+        except FileNotFoundError:
+            pass
+
+        return dump.attachments[0].url
+
+################################################################################
+    async def user_collection_menu(self, interaction: Interaction) -> None:
+
+        await self._collections.user_menu(interaction, interaction.user)
+
+################################################################################
+    async def user_ctx_menu(self, interaction: Interaction, user: User) -> None:
+
+        await self._collections.user_menu(interaction, user)
+
+################################################################################
+    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+
+        await self._collections.display_card(interaction, card_idx)
+
+################################################################################
+    async def bulk_add_cards(self, interaction: Interaction) -> None:
+
+        await self._collections.bulk_add_cards(interaction)
+
+################################################################################
+    async def add_cards_to_user(self, interaction: Interaction) -> None:
+
+        await self._collections.add_cards_to_user(interaction)
+
+################################################################################
+    async def remove_cards_from_user(self, interaction: Interaction) -> None:
+
+        await self._collections.remove_cards_from_user(interaction)
+
+################################################################################
+    async def set_log_channel(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Set Log Channel",
+            description="Enter the Log channel ID"
+        )
+        channel = await U.select_channel(interaction, self._state, "log_channel", prompt)
+        if channel is None:
+            return
+
+        self.log_channel = channel
+
+################################################################################
+    async def check_completion(self, interaction: Interaction) -> None:
+
+        Options = [
+            SelectOption(
+                label="Season 1",
+                value="1"
+            ),
+            SelectOption(
+                label="Season 2",
+                value="2"
+            )
+        ]
+        prompt = U.make_embed(
+            title="which season would you like to check?",
+            description="please select the season you would like to check completion for..."
+            )
+        view = FroggeSelectView(interaction.user, Options)
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+        season = Season(int(view.value))
+
+        if season is Season.Season_One:
+            source = self.card_manager.season1_cards
+        elif season is Season.Season_Two:
+            source = self.card_manager.season2_cards
+        elif season is Season.Season_Three:
+            source = self.card_manager.season3_cards
+
+        collection = self._collections[interaction.user.id]
+
+        remaining = source.copy()
+        for card in source:
+            if card.rarity is CardRarity.Limited:
+                continue
+
+            if card in collection:
+                remaining.remove(card)
+
+        if len(remaining) != 0:
+            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!")
+            return
+        pass
+
+################################################################################

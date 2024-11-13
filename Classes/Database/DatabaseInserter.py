@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, List
+
+from .Models import *
+
+if TYPE_CHECKING:
+    from Database import Database
+################################################################################
+
+__all__ = ("DatabaseInserter", )
+
+################################################################################
+class DatabaseInserter:
+
+    __slots__ = (
+        "_parent",
+    )
+
+################################################################################
+    def __init__(self, parent: Database):
+
+        self._parent = parent
+
+################################################################################
+    @staticmethod
+    def _get_next_sort_order(db, model) -> int:
+
+        query = db.query(model)
+        results = query.all()
+        results.sort(key=lambda x: x.sort_order)
+
+        current_sort_orders = [field.sort_order for field in results]
+        next_order = next((i for i, order in enumerate(current_sort_orders) if i != order), len(current_sort_orders))
+
+        return next_order
+
+################################################################################
+    def guild(self, gid: int) -> None:
+
+        db = self._parent._get_db()
+
+        query = db.query(GuildIDModel).filter(GuildIDModel.guild_id == gid)
+        existing = query.first()
+
+        if existing is not None:
+            raise ValueError(f"Guild {gid} already exists in the database.")
+
+        try:
+            guild = GuildIDModel(guild_id=gid)
+            tcg_mgr = TCGManagerModel(guild_id=gid)
+
+            db.add_all([guild, tcg_mgr])
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating guild: {str(e)}")
+
+################################################################################
+    def trading_card(self, guild_id: int, **kwargs) -> TradingCardModel:
+
+        db = self._parent._get_db()
+
+        try:
+            if "index" in kwargs:
+                next_idx = kwargs.pop("index")
+            else:
+                query = db.query(TradingCardModel)
+                results = query.all()
+                results.sort(key=lambda x: x.index)
+
+                current_indices = [field.index for field in results]
+                next_idx = next((i for i, order in enumerate(current_indices) if i != order), len(current_indices))
+
+            card = TradingCardModel(guild_id=guild_id, index=next_idx, team=kwargs.pop("team", 0), **kwargs)
+            db.add(card)
+            db.commit()
+            db.refresh(card)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error adding trading card: {str(e)}")
+
+        return card
+
+################################################################################
+    def card_collection(self, guild_id: int, user_id: int) -> CardCollectionModel:
+
+        db = self._parent._get_db()
+
+        try:
+            collection = CardCollectionModel(guild_id=guild_id, user_id=user_id)
+            db.add(collection)
+            db.commit()
+            db.refresh(collection)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating card collection: {str(e)}")
+
+        return collection
+
+################################################################################
+    def card_count(self, collection_id: int, card_id: int, quantity: int) -> CardCountModel:
+
+        db = self._parent._get_db()
+
+        try:
+            card_count = CardCountModel(collection_id=collection_id, card_id=card_id, quantity=quantity)
+            db.add(card_count)
+            db.commit()
+            db.refresh(card_count)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error adding card count: {str(e)}")
+
+        return card_count
+
+################################################################################

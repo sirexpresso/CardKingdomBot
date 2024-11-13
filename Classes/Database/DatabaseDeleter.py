@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Type
+
+from . import Models
+
+if TYPE_CHECKING:
+    from Database import Database
+################################################################################
+
+__all__ = ("DatabaseDeleter",)
+
+################################################################################
+class DatabaseDeleter:
+
+    __slots__ = (
+        "_parent",
+    )
+
+################################################################################
+    def __init__(self, parent: Database):
+
+        self._parent = parent
+
+################################################################################
+    def _delete_record(self, model_class: Type, identifier: Any, error_message: str) -> None:
+
+        db = self._parent._get_db()
+
+        query = db.query(model_class).filter(model_class.id == identifier)  # type: ignore
+        existing = query.first()
+
+        if existing is None:
+            raise ValueError(error_message)
+
+        try:
+            db.delete(existing)
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            raise e
+
+################################################################################
+    def trading_card(self, card_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.TradingCardModel,
+            identifier=card_id,
+            error_message=f"TradingCard with ID {card_id} not found",
+        )
+
+################################################################################
+    def card_count(self, card_count_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.CardCountModel,
+            identifier=card_count_id,
+            error_message=f"CardCount with ID {card_count_id} not found",
+        )
+
+################################################################################

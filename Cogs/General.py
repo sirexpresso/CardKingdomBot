@@ -1,0 +1,88 @@
+from tkinter.font import names
+from typing import TYPE_CHECKING
+
+from discord import (
+    ApplicationContext,
+    Cog,
+    User,
+    slash_command,
+    user_command,
+    Option,
+    SlashCommandOptionType,
+    OptionChoice
+)
+
+if TYPE_CHECKING:
+    from Classes import CWTBot
+################################################################################
+class General(Cog):
+    
+    def __init__(self, bot: "CWTBot"):
+        
+        self.bot: "CWTBot" = bot
+    
+################################################################################
+    @slash_command(
+        name="booster",
+        description="Open a booster pack of 5 cards!",
+    )
+    async def blitzball_booster(self, ctx: ApplicationContext) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.blitzball_manager.booster(ctx.interaction)
+        
+################################################################################
+    @slash_command(
+        name="collection",
+        description="View your Blitzball card collection.",
+    )
+    async def blitzball_collection(self, ctx: ApplicationContext) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.blitzball_manager.user_collection_menu(ctx.interaction)
+
+################################################################################
+    @slash_command(
+        name="display",
+        description="View your Blitzball card collection with pictures!",
+    )
+    async def blitzball_display(
+        self,
+        ctx: ApplicationContext,
+        card_id: Option(
+            SlashCommandOptionType.integer,
+            name="card_id",
+            description="The ID of the card to display.",
+            max_value=9999,
+            required=True
+        )
+    ) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.blitzball_manager.display_card(ctx.interaction, card_id)
+
+################################################################################
+    @slash_command(
+        name="completionist",
+        description="Check if you have a complete set of EBL/CRW cards!",
+    )
+    async def completionist(self, ctx: ApplicationContext) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.check_completion_menu(ctx.interaction)
+
+
+################################################################################
+    # @user_command(name="Card Collection")
+    # async def blitzball_user_collection(self, ctx: ApplicationContext, user: User) -> None:
+    #
+    #     guild = self.bot[ctx.guild_id]
+    #     await guild.blitzball_manager.user_ctx_menu(ctx.interaction, user)
+
+################################################################################
+def setup(bot: "CWTBot") -> None:
+    
+    bot.add_cog(General(bot))
+                
+################################################################################
+    
