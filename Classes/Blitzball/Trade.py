@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from uuid import uuid4
-from datetime import datetime, UTC
+from datetime import datetime
 from typing import TYPE_CHECKING, List
 
 from discord import User, SelectOption, Interaction, Forbidden
@@ -38,7 +38,7 @@ class Trade:
         self._target: LazyUser = LazyUser(self, target_id)
 
         self._offer: List[int] = offer
-        self._dt: datetime = datetime.now(UTC)
+        self._dt: datetime = datetime.now()
 
 ################################################################################
     def __eq__(self, other: Trade) -> bool:
