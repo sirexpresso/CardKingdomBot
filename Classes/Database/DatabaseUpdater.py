@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Dict, Type
 from sqlalchemy.orm.sync import update
 
 from . import Models
+from ..Wrestling import WrestlingManager
 
 if TYPE_CHECKING:
     from Classes import *
@@ -61,14 +62,14 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    # def tcg_manager(self, mgr: WrestlingManager) -> None:
+    def wrestling_tcg_manager(self, mgr: WrestlingManager) -> None:
 
-    #     self._update_record(
-    #         model_class=Models.TCGManagerModel,
-    #         data=mgr.to_dict(),
-    #         error_message=f"TCGManager with ID {mgr.guild_id} not found",
-    #         guild_id=mgr.guild_id,
-    #     )
+        self._update_record(
+            model_class=Models.TCGManagerModel,
+            data=mgr.to_dict(),
+            error_message=f"TCGManager with ID {mgr.guild_id} not found",
+            guild_id=mgr.guild_id,
+        )
 
 ################################################################################
     def trading_card(self, card: TradingCard) -> None:
