@@ -23,23 +23,43 @@ class General(Cog):
     
 ################################################################################
     @slash_command(
-        name="booster",
+        name="eblbooster",
         description="Open a booster pack of 5 cards!",
     )
     async def blitzball_booster(self, ctx: ApplicationContext) -> None:
 
         guild = self.bot[ctx.guild_id]
         await guild.blitzball_manager.booster(ctx.interaction)
-        
+
 ################################################################################
     @slash_command(
-        name="collection",
+        name="crwbooster",
+        description="Open a booster pack of 5 cards!",
+    )
+    async def wrestling_booster(self, ctx: ApplicationContext) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.wrestling_manager.booster(ctx.interaction)
+
+################################################################################
+    @slash_command(
+        name="eblcollection",
         description="View your Blitzball card collection.",
     )
     async def blitzball_collection(self, ctx: ApplicationContext) -> None:
 
         guild = self.bot[ctx.guild_id]
         await guild.blitzball_manager.user_collection_menu(ctx.interaction)
+
+################################################################################
+    @slash_command(
+        name="crwcollection",
+        description="View your Wrestling card collection.",
+    )
+    async def wrestling_collection(self, ctx: ApplicationContext) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.wrestling_manager.user_collection_menu(ctx.interaction)
 
 ################################################################################
     @slash_command(
@@ -71,13 +91,6 @@ class General(Cog):
         guild = self.bot[ctx.guild_id]
         await guild.check_completion_menu(ctx.interaction)
 
-
-################################################################################
-    # @user_command(name="Card Collection")
-    # async def blitzball_user_collection(self, ctx: ApplicationContext, user: User) -> None:
-    #
-    #     guild = self.bot[ctx.guild_id]
-    #     await guild.blitzball_manager.user_ctx_menu(ctx.interaction, user)
 
 ################################################################################
 def setup(bot: "CWTBot") -> None:

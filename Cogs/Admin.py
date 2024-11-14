@@ -51,6 +51,18 @@ class Admin(Cog):
         await guild.blitzball_manager.menu(ctx.interaction)
 
 ################################################################################
+    @admin.command(
+        name="wrestling",
+        description="Manage the Wrestling module."
+    )
+    async def wrestling_menu(self, ctx: ApplicationContext) -> None:
+
+        if not await self._admin_login(ctx.interaction):
+            return
+
+        guild = self.bot[ctx.guild_id]
+        await guild.wrestling_manager.menu(ctx.interaction)
+################################################################################
     async def _admin_login(self, interaction: Interaction) -> bool:
 
         modal = BasicTextModal(
@@ -74,6 +86,6 @@ class Admin(Cog):
 def setup(bot: "CWTBot") -> None:
     
     bot.add_cog(Admin(bot))
-                
+
+
 ################################################################################
-    

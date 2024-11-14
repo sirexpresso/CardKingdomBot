@@ -61,6 +61,16 @@ class DatabaseUpdater:
         )
 
 ################################################################################
+    # def tcg_manager(self, mgr: WrestlingManager) -> None:
+
+    #     self._update_record(
+    #         model_class=Models.TCGManagerModel,
+    #         data=mgr.to_dict(),
+    #         error_message=f"TCGManager with ID {mgr.guild_id} not found",
+    #         guild_id=mgr.guild_id,
+    #     )
+
+################################################################################
     def trading_card(self, card: TradingCard) -> None:
 
         self._update_record(

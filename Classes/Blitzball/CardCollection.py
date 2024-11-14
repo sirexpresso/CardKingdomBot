@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from Classes import CollectionManager, CWTBot, GuildData, TradingCard, Trade
 ################################################################################
 
-__all__ = ("CardCollection", )
+__all__ = ("Card", )
 
 CC = TypeVar("CC", bound="CardCollection")
 

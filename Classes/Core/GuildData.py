@@ -7,6 +7,7 @@ from discord import Guild, NotFound, Role, Member, User, Emoji, Message, SelectO
 from discord.abc import GuildChannel
 
 from Classes.Blitzball import BlitzballManager
+from Classes.Wrestling import WrestlingManager
 from logger import log
 from Utilities import Utilities as U
 
@@ -23,6 +24,7 @@ class GuildData:
         "_state",
         "_parent",
         "_blitzball_mgr",
+        "_wrestling_mgr",
     )
 
 ################################################################################
@@ -32,11 +34,13 @@ class GuildData:
         self._parent: Guild = parent
 
         self._blitzball_mgr: BlitzballManager = BlitzballManager(self)
+        self._wrestling_mgr: WrestlingManager = WrestlingManager(self)
 
 ################################################################################
     async def load_all(self, payload: Dict[str, Any]) -> None:
 
         self._blitzball_mgr.load_all(payload["tcg_manager"])
+        self._wrestling_mgr.load_all(payload["tcg_manager"])
 
 ################################################################################
     @property
@@ -69,6 +73,13 @@ class GuildData:
         return self._blitzball_mgr
 
 ################################################################################
+    @property
+    def wrestling_manager(self) -> WrestlingManager:
+
+        return self._wrestling_mgr
+
+################################################################################
+
     async def get_or_fetch_channel(self, channel_id: Optional[int]) -> Optional[GuildChannel]:
 
         log.debug(self, f"Fetching Channel: {channel_id}")

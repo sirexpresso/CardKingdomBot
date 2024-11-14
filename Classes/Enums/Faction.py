@@ -1,8 +1,8 @@
 from ._Enum import FroggeEnum
 ################################################################################
-__all__ = ("Position",)
+__all__ = ("Faction",)
 ################################################################################
-class Position(FroggeEnum):
+class Faction(FroggeEnum):
 
     Face = 1
     Heel = 2
