@@ -1,0 +1,84 @@
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    ARRAY,
+    Boolean,
+    TIMESTAMP,
+    func,
+    ForeignKey,
+    BigInteger
+)
+from sqlalchemy.orm import relationship
+
+from .Base import Base
+################################################################################
+
+__all__ = (
+    "WrestlingTCGManagerModel",
+    "WrestlingTradingCardModel",
+    "WrestlingCardCollectionModel",
+    "WrestlingCardCountModel",
+)
+
+################################################################################
+class WrestlingCardCountModel(Base):
+
+    __tablename__ = "wrestling_card_counts"
+
+    id = Column(Integer, primary_key=True)
+    collection_id = Column(Integer, ForeignKey("wrestling_card_collections.id", name="wrestling_card_counts_wrestling_card_collections_fkey", ondelete="CASCADE"), nullable=False)
+    card_id = Column(Integer, ForeignKey("wrestling_trading_cards.id", name="wrestling_card_counts_wrestling_trading_cards_fkey", ondelete="CASCADE"), nullable=False)
+    quantity = Column(Integer, nullable=False, server_default="0")
+
+    # Relationships
+    collection = relationship("WrestlingCardCollectionModel", back_populates="cards", passive_deletes=True)
+
+################################################################################
+class WrestlingCardCollectionModel(Base):
+
+    __tablename__ = "wrestling_card_collections"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="wrestling_card_collections_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+    user_id = Column(BigInteger, nullable=False)
+    pulls = Column(Integer, nullable=False, server_default="3")
+    cooldown = Column(TIMESTAMP(False), nullable=True)
+
+    # Relationships
+    manager = relationship("WrestlingTCGManagerModel", back_populates="collections", passive_deletes=True)
+    cards = relationship("WrestlingCardCountModel", back_populates="collection", passive_deletes=True)
+
+################################################################################
+class WrestlingTradingCardModel(Base):
+
+    __tablename__ = "wrestling_trading_cards"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="wrestling_trading_cards_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+    index = Column(Integer, nullable=False)
+    name = Column(String, nullable=True)
+    description = Column(String, nullable=True)
+    image = Column(String, nullable=True)
+    rarity = Column(Integer, nullable=False, server_default="0")
+    season = Column(Integer, nullable=False, server_default="0")
+    faction = Column(Integer, nullable=False, server_default="0")
+
+    # Relationships
+    manager = relationship("WrestlingTCGManagerModel", back_populates="cards", passive_deletes=True)
+
+################################################################################
+class WrestlingTCGManagerModel(Base):
+
+    __tablename__ = "wrestling_managers"
+
+    guild_id = Column(BigInteger, ForeignKey("guild_ids.guild_id", name="tcg_managers_guild_ids_fkey", ondelete="CASCADE"), primary_key=True)
+    match_days = Column(ARRAY(Integer), nullable=False, server_default="{}")
+    log_channel_id = Column(BigInteger, nullable=True)
+
+    # Relationships
+    guild = relationship("GuildIDModel", back_populates="card_manager", passive_deletes=True)
+    cards = relationship("WrestlingTradingCardModel", back_populates="manager", passive_deletes=True)
+    collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
+
+################################################################################
