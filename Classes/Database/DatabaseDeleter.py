@@ -50,6 +50,15 @@ class DatabaseDeleter:
         )
 
 ################################################################################
+    def wrestling_trading_card(self, card_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.WrestlingTradingCardModel,
+            identifier=card_id,
+            error_message=f"WrestlingTradingCardModel with ID {card_id} not found",
+        )
+
+################################################################################
     def card_count(self, card_count_id: int) -> None:
 
         self._delete_record(
@@ -58,4 +67,12 @@ class DatabaseDeleter:
             error_message=f"CardCount with ID {card_count_id} not found",
         )
 
+################################################################################
+    def wrestling_card_count(self, card_count_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.WrestlingCardCountModel,
+            identifier=card_count_id,
+            error_message=f"WrestlingCardCountModel with ID {card_count_id} not found",
+        )
 ################################################################################

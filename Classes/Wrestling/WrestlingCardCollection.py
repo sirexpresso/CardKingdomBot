@@ -54,7 +54,7 @@ class CardCollection:
     @classmethod
     def new(cls: Type[CC], mgr: CollectionManager, user_id: int) -> CC:
 
-        new_id = mgr.bot.db.insert.card_collection(mgr.guild_id, user_id)
+        new_id = mgr.bot.db.insert.wrestling_card_collection(mgr.guild_id, user_id)
         return cls(mgr, new_id, user_id=user_id)
 
 ################################################################################
@@ -194,7 +194,7 @@ class CardCollection:
 ################################################################################
     def update(self) -> None:
 
-        self.bot.db.update.card_collection(self)
+        self.bot.db.update.wrestling_card_collection(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
@@ -223,7 +223,7 @@ class CardCollection:
         ) if self.cooldown_dt is not None else ""
 
         return U.make_embed(
-            title=f"__`{(await self.user).display_name}'s` CRW Collection__",
+            title=f"`{(await self.user).display_name}'s`\n __CRW Collection__",
             description=(
                 f"[`{len(self.common_cards)}`] **Common Cards**\n"
                 f"[`{len(self.rare_cards)}`] **Rare Cards**\n"
@@ -240,6 +240,7 @@ class CardCollection:
                 
                 f"{cooldown_str}"
             ),
+            thumbnail_url=BotImages.CRWCrown,
             fields=[
                 EmbedField(
                     name="__Season Breakdown__",

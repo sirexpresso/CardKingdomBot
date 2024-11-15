@@ -27,9 +27,14 @@ class TradingCardStatusView(FroggeView):
             SetRarityButton(),
             SetSeasonButton(),
             SetIndexButton(),
-            SetTeamButton(),
             CloseMessageButton()
         ]
+
+        if getattr(card, "set_team", None) is not None:
+            button_list.append(SetTeamButton())
+        else:
+            button_list.append(SetFactionButton())
+
         for btn in button_list:
             self.add_item(btn)
 
@@ -155,6 +160,22 @@ class SetIndexButton(FroggeButton):
         await self.view.ctx.set_index(interaction)
         await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
         
+################################################################################
+class SetFactionButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Set Faction",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.set_faction(interaction)
+        await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
+
 ################################################################################
 class SetTeamButton(FroggeButton):
 

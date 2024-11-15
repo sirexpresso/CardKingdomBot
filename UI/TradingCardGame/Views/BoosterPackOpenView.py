@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from discord import User, Interaction, ButtonStyle
 
 from Classes.Enums import Season
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
+
+if TYPE_CHECKING:
+    from Classes import BlitzballManager
 ################################################################################
 
 __all__ = ("BoosterPackOpenView",)
@@ -11,9 +16,9 @@ __all__ = ("BoosterPackOpenView",)
 ################################################################################
 class BoosterPackOpenView(FroggeView):
 
-    def __init__(self, owner: User):
+    def __init__(self, owner: User, mgr: BlitzballManager):
         
-        super().__init__(owner, None)
+        super().__init__(owner, mgr)
         
         button_list = [
             SeasonOneButton(),
@@ -37,11 +42,8 @@ class SeasonOneButton(FroggeButton):
         )
         
     async def callback(self, interaction: Interaction):
-        self.view.value = Season.Season_One, interaction
-        self.view.complete = True
+        await self.view.ctx.open_pack(interaction, Season.Season_One)
 
-        await self.view.stop()  # type: ignore
-        
 ################################################################################
 class SeasonTwoButton(FroggeButton):
     
@@ -55,10 +57,7 @@ class SeasonTwoButton(FroggeButton):
         )
         
     async def callback(self, interaction: Interaction):
-        self.view.value = Season.Season_Two, interaction
-        self.view.complete = True
-
-        await self.view.stop()  # type: ignore
+        await self.view.ctx.open_pack(interaction, Season.Season_Two)
         
 ################################################################################
 class MixedSeasonsButton(FroggeButton):
@@ -73,9 +72,6 @@ class MixedSeasonsButton(FroggeButton):
         )
         
     async def callback(self, interaction: Interaction):
-        self.view.value = Season.Season_Mixed, interaction
-        self.view.complete = True
-
-        await self.view.stop()  # type: ignore
+        await self.view.ctx.open_pack(interaction, Season.Season_Mixed)
         
 ################################################################################

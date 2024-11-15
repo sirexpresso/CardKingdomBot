@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from idlelib.window import add_windows_to_menu
 from typing import TYPE_CHECKING, Any, Dict, Optional, Union, List
 
 from discord import Guild, NotFound, Role, Member, User, Emoji, Message, SelectOption, Interaction
@@ -8,8 +7,9 @@ from discord.abc import GuildChannel
 
 from Classes.Blitzball import BlitzballManager
 from Classes.Wrestling import WrestlingManager
-from logger import log
+from UI.Common import FroggeSelectView
 from Utilities import Utilities as U
+from logger import log
 
 if TYPE_CHECKING:
     from Classes import CWTBot
@@ -40,7 +40,7 @@ class GuildData:
     async def load_all(self, payload: Dict[str, Any]) -> None:
 
         self._blitzball_mgr.load_all(payload["tcg_manager"])
-        self._wrestling_mgr.load_all(payload["tcg_manager"])
+        self._wrestling_mgr.load_all(payload["wrestling_manager"])
 
 ################################################################################
     @property
@@ -208,11 +208,33 @@ class GuildData:
 ################################################################################
     async def check_completion_menu(self, interaction: Interaction) -> None:
 
+        options = [
+            SelectOption(
+                label="Blitzball",
+                value="EBL"
+            ),
+            SelectOption(
+                label="Wrestling",
+                value="CRW"
+            )
+        ]
+
         prompt = U.make_embed(
             title="What League?",
             description="Please select what league you are checking completion for.",
-
         )
+        view = FroggeSelectView(interaction.user, options)
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        if view.value == "EBL":
+            await self.check_blitzball_completion(interaction)
+        elif view.value == "CRW":
+            await self.check_wrestling_completion(interaction)
 
 ################################################################################
     async def check_wrestling_completion(self, interaction: Interaction):

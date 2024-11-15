@@ -239,6 +239,7 @@ class CardCollection:
                 
                 f"{cooldown_str}"
             ),
+            thumbnail_url=BotImages.CrownLogo,
             fields=[
                 EmbedField(
                     name="__Season Breakdown__",
@@ -284,7 +285,7 @@ class CardCollection:
 
         for chunk in chunks:
             embed = U.make_embed(
-                title=f"__{(await self.user).display_name}'s Collection__",
+                title=f"`{(await self.user).display_name}'s`\n __EBL Card Collection__",
                 description="\n".join(chunk),
                 thumbnail_url=BotImages.CrownLogo,
                 footer_text=(
@@ -303,7 +304,7 @@ class CardCollection:
         view = InitiateTradeView(interaction.user, self)
 
         frogginator = Frogginator(pages, self, custom_view=view)
-        await frogginator.respond(interaction)
+        await frogginator.respond(interaction, ephemeral=True)
 
 ################################################################################
     def add_card(self, card: TradingCard) -> None:

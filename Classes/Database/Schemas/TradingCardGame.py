@@ -1,5 +1,4 @@
 from datetime import datetime
-from optparse import Option
 from typing import Optional, List
 
 from pydantic import BaseModel
@@ -50,13 +49,31 @@ class TradingCardSchema(BaseModel):
         from_attributes = True
 
 ################################################################################
+class PrizeCardSchema(BaseModel):
+
+    id: int
+    season: int
+    indexes: List[int]
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class LimitedManagerSchema(BaseModel):
+
+    prize_cards: List[PrizeCardSchema]
+
+    class Config:
+        from_attributes = True
+
+################################################################################
 class TCGManagerSchema(BaseModel):
 
     match_days: List[int]
     cards: List[TradingCardSchema]
     collections: List[CardCollectionSchema]
     log_channel_id: Optional[int]
-
+    limited_manager: LimitedManagerSchema
 
     class Config:
         from_attributes = True

@@ -77,7 +77,7 @@ class WrestlingTCGManagerModel(Base):
     log_channel_id = Column(BigInteger, nullable=True)
 
     # Relationships
-    guild = relationship("GuildIDModel", back_populates="card_manager", passive_deletes=True)
+    guild = relationship("GuildIDModel", back_populates="wrestling_tcg_manager", passive_deletes=True)
     cards = relationship("WrestlingTradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
 

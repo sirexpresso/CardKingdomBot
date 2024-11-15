@@ -7,4 +7,6 @@ from .CardCount import CardCount
 from .CardManager import CardManager
 from .Trade import Trade
 from .BoosterSlotConfig import BoosterSlotConfig
+from .LimitedManager import LimitedManager
+from .PrizeCard import PrizeCard
 ################################################################################

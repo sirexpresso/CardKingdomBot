@@ -59,7 +59,7 @@ class WrestlingTradingCard:
     @classmethod
     def new(cls: Type[TC], mgr: WrestlingCardManager, **kwargs) -> TC:
 
-        new_data = mgr.bot.db.insert.trading_card(mgr.guild_id, **kwargs)
+        new_data = mgr.bot.db.insert.wrestling_trading_card(mgr.guild_id, **kwargs)
         return cls(mgr, new_data.id, index=kwargs.pop("index", new_data.index), **kwargs)
 
 ################################################################################
@@ -75,7 +75,7 @@ class WrestlingTradingCard:
             season=Season(data["season"]),
             description=data["description"],
             image=data["image"],
-            #faction=Faction(data["faction"]) if data["faction"] is not None else None,
+            faction=Faction(data["faction"]) if data["faction"] is not None else None,
         )
 
 ################################################################################
@@ -182,7 +182,7 @@ class WrestlingTradingCard:
 ################################################################################
     def update(self) -> None:
 
-        self.bot.db.update.trading_card(self)
+        self.bot.db.update.wrestling_trading_card(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
@@ -200,7 +200,7 @@ class WrestlingTradingCard:
 ################################################################################
     def delete(self) -> None:
 
-        self.bot.db.delete.trading_card(self.id)
+        self.bot.db.delete.wrestling_trading_card(self.id)
         self._mgr.all_cards.remove(self)
 
 ################################################################################

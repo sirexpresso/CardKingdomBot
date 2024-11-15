@@ -39,7 +39,7 @@ class WrestlingManager:
         "_log_channel"
     )
 
-    ################################################################################
+################################################################################
     def __init__(self, state: GuildData) -> None:
         self._state: GuildData = state
         self._match_days: List[Weekday] = []
@@ -48,7 +48,7 @@ class WrestlingManager:
         self._collections: CollectionManager = CollectionManager(self)
         self._log_channel: LazyChannel = LazyChannel(self, None)
 
-    ################################################################################
+################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
         self._match_days = [Weekday(d) for d in data["match_days"]]
 
@@ -57,22 +57,22 @@ class WrestlingManager:
         self._log_channel = LazyChannel(self, data["log_channel_id"])
         print("Done")
 
-    ################################################################################
+################################################################################
     @property
     def bot(self) -> CWTBot:
         return self._state.bot
 
-    ################################################################################
+################################################################################
     @property
     def guild(self) -> GuildData:
         return self._state
 
-    ################################################################################
+################################################################################
     @property
     def guild_id(self) -> int:
         return self._state.guild_id
 
-    ################################################################################
+################################################################################
     @property
     async def log_channel(self) -> TextChannel:
         return await self._log_channel.get()
@@ -81,12 +81,12 @@ class WrestlingManager:
     def log_channel(self, value: Optional[TextChannel]) -> None:
         self._log_channel.set(value)
 
-    ################################################################################
+################################################################################
     @property
     def card_manager(self) -> WrestlingCardManager:
         return self._cards_mgr
 
-    ################################################################################
+################################################################################
     @property
     def match_days(self) -> List[Weekday]:
         self._match_days.sort(key=lambda d: d.value)
@@ -100,7 +100,7 @@ class WrestlingManager:
 ################################################################################
     def update(self) -> None:
 
-        self.bot.db.update.tcg_manager(self)
+        self.bot.db.update.wrestling_tcg_manager(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
@@ -174,23 +174,20 @@ class WrestlingManager:
                 "Please select the type of booster pack you would like to open."
             )
         )
-        view = BoosterPackOpenView(interaction.user)
+        view = BoosterPackOpenView(interaction.user, self)
 
         await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
-        if not view.complete or view.value is False:
-            return
+################################################################################
+    async def open_pack(self, interaction: Interaction, season: Season) -> None:
 
-        season, inter = view.value
-        await self._collections.open_booster(inter, season)
+        await self._collections.open_booster(interaction, season)
 
 ################################################################################
     async def card_management_menu(self, interaction: Interaction) -> None:
 
         await self._cards_mgr.menu(interaction)
-
-################################################################################
 
 ################################################################################
     async def generate_cards_image(self, cards: List[WrestlingTradingCard]) -> str:

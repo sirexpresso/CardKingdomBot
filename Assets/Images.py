@@ -8,6 +8,7 @@ class BotImages:
     ThumbsUpFrog = "https://cdn.discordapp.com/attachments/957656105092272208/958456271235854376/Thumbs_Up_Frog.png"
     CrownLogo = "https://media.discordapp.net/attachments/1292590143714230415/1292590443237740574/ckcrownasset.png"
     BossQueen = "https://media.discordapp.net/attachments/1161840258963488919/1306064445109174322/QoC_Season_2_Batch_5.png"
+    CRWCrown = "https://media.discordapp.net/attachments/1292590143714230415/1292592037086105743/crwringsiderumble.png"
 
     Winner = "https://tenor.com/view/winner-gif-25586806"
 

@@ -16,10 +16,11 @@ from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView
 from Utilities import Utilities as U
 from .CardManager import CardManager
 from .CollectionManager import CollectionManager
-from ..Enums import Weekday, CardRarity
+from ..Enums import Weekday, CardRarity, Season
+from .LimitedManager import LimitedManager
 
 if TYPE_CHECKING:
-    from Classes import CWTBot, GuildData, TradingCard, Season
+    from Classes import CWTBot, GuildData, TradingCard
 ################################################################################
 
 __all__ = ("BlitzballManager",)
@@ -34,7 +35,8 @@ class BlitzballManager:
         "_match_days",
         "_cards_mgr",
         "_collections",
-        "_log_channel"
+        "_log_channel",
+        "_limited_mgr",
     )
 
 ################################################################################
@@ -46,6 +48,7 @@ class BlitzballManager:
         self._cards_mgr: CardManager = CardManager(self)
         self._collections: CollectionManager = CollectionManager(self)
         self._log_channel: LazyChannel = LazyChannel(self, None)
+        self._limited_mgr: LimitedManager = LimitedManager(self)
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
@@ -55,7 +58,7 @@ class BlitzballManager:
         self._cards_mgr.load_all(data["cards"])
         self._collections.load_all(data["collections"])
         self._log_channel = LazyChannel(self, data["log_channel_id"])
-        print("Done")
+        self._limited_mgr.load_all(data["limited_manager"])
 
 ################################################################################
     @property
@@ -187,16 +190,15 @@ class BlitzballManager:
                 "Please select the type of booster pack you would like to open."
             )
         )
-        view = BoosterPackOpenView(interaction.user)
+        view = BoosterPackOpenView(interaction.user, self)
 
         await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
-        if not view.complete or view.value is False:
-            return
+################################################################################
+    async def open_pack(self, interaction: Interaction, season: Season) -> None:
 
-        season, inter = view.value
-        await self._collections.open_booster(inter, season)
+        await self._collections.open_booster(interaction, season)
 
 ################################################################################
     async def generate_cards_image(self, cards: List[TradingCard]) -> str:
@@ -273,6 +275,11 @@ class BlitzballManager:
         await self._collections.remove_cards_from_user(interaction)
 
 ################################################################################
+    async def prize_card_menu(self, interaction: Interaction) -> None:
+
+        await self._limited_mgr.prize_card_menu(interaction)
+
+################################################################################
     async def set_log_channel(self, interaction: Interaction) -> None:
 
         prompt = U.make_embed(
@@ -291,11 +298,11 @@ class BlitzballManager:
         Options = [
             SelectOption(
                 label="Season 1",
-                value="1"
+                value="0"
             ),
             SelectOption(
                 label="Season 2",
-                value="2"
+                value="1"
             )
         ]
         prompt = U.make_embed(
@@ -315,24 +322,34 @@ class BlitzballManager:
             source = self.card_manager.season1_cards
         elif season is Season.Season_Two:
             source = self.card_manager.season2_cards
-        elif season is Season.Season_Three:
+        else:
             source = self.card_manager.season3_cards
 
         collection = self._collections[interaction.user.id]
 
+        completion_cards = next((p for p in self._limited_mgr.prize_cards if p.season == season), None)
+        if completion_cards is None:
+            await interaction.respond(f"there are no completion cards for season {season.proper_name}!")
+            return
+
+        cards = [self.card_manager.get_card_by_index(c) for c in completion_cards.indexes]
+        for card in cards:
+            if card in collection:
+                await interaction.respond("You already have the limited cards. Thanks for being great!")
+                return
+
         remaining = source.copy()
         for card in source:
             if card.rarity is CardRarity.Limited:
-                continue
-
+                remaining.remove(card)
             if card in collection:
                 remaining.remove(card)
 
         if len(remaining) != 0:
             await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!")
             return
-        await interaction.respond(f"you have completed season {season.proper_name}!")
 
-        print("Allegro was here, ribbit~")
+        for card in cards:
+            collection.add_card(card)
 
 ################################################################################

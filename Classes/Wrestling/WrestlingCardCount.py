@@ -33,7 +33,7 @@ class CardCount:
     @classmethod
     def new(cls, parent: WrestlingCardCollection, card: TradingCard, qty: int = 1) -> CardCount:
 
-        new_data = parent.bot.db.insert.card_count(parent.id, card.id, qty)
+        new_data = parent.bot.db.insert.wrestling_card_count(parent.id, card.id, qty)
         return cls(parent, new_data.id, card, qty)
 
 ################################################################################
@@ -85,7 +85,7 @@ class CardCount:
 ################################################################################
     def update(self) -> None:
 
-        self.bot.db.update.card_count(self)
+        self.bot.db.update.wrestling_card_count(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
@@ -97,7 +97,7 @@ class CardCount:
 ################################################################################
     def delete(self) -> None:
 
-        self.bot.db.delete.card_count(self.id)
+        self.bot.db.delete.wrestling_card_count(self.id)
         self._parent.all_cards.remove(self)
 
 ################################################################################

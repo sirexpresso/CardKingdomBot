@@ -2,6 +2,8 @@ from typing import Optional, List
 
 from pydantic import BaseModel, RootModel
 from .TradingCardGame import TCGManagerSchema
+from .WrestlingSchemas import WrestlingManagerSchema
+
 ################################################################################
 
 __all__ = (
@@ -14,6 +16,7 @@ __all__ = (
 class GuildDataSchema(BaseModel):
 
     tcg_manager: TCGManagerSchema
+    wrestling_manager: WrestlingManagerSchema
 
     class Config:
         from_attributes = True

@@ -65,9 +65,9 @@ class DatabaseUpdater:
     def wrestling_tcg_manager(self, mgr: WrestlingManager) -> None:
 
         self._update_record(
-            model_class=Models.TCGManagerModel,
+            model_class=Models.WrestlingTCGManagerModel,
             data=mgr.to_dict(),
-            error_message=f"TCGManager with ID {mgr.guild_id} not found",
+            error_message=f"WrestlingTCGManagerModel with ID {mgr.guild_id} not found",
             guild_id=mgr.guild_id,
         )
 
@@ -82,12 +82,32 @@ class DatabaseUpdater:
         )
 
 ################################################################################
+    def wrestling_trading_card(self, card: TradingCard) -> None:
+
+        self._update_record(
+            model_class=Models.WrestlingTradingCardModel,
+            data=card.to_dict(),
+            error_message=f"WrestlingTradingCardModel with ID {card.id} not found",
+            id=card.id,
+        )
+
+################################################################################
     def card_collection(self, coll: CardCollection) -> None:
 
         self._update_record(
             model_class=Models.CardCollectionModel,
             data=coll.to_dict(),
             error_message=f"CardCollection with ID {coll.id} not found",
+            id=coll.id,
+        )
+
+################################################################################
+    def wrestling_card_collection(self, coll: CardCollection) -> None:
+
+        self._update_record(
+            model_class=Models.WrestlingCardCollectionModel,
+            data=coll.to_dict(),
+            error_message=f"WrestlingCardCollectionModel with ID {coll.id} not found",
             id=coll.id,
         )
 
@@ -99,6 +119,26 @@ class DatabaseUpdater:
             data=cc.to_dict(),
             error_message=f"CardCount with ID {cc.id} not found",
             id=cc.id,
+        )
+
+################################################################################
+    def wrestling_card_count(self, cc: CardCount) -> None:
+
+        self._update_record(
+            model_class=Models.WrestlingCardCountModel,
+            data=cc.to_dict(),
+            error_message=f"WrestlingCardCountModel with ID {cc.id} not found",
+            id=cc.id,
+        )
+
+################################################################################
+    def prize_card(self, pc: PrizeCard) -> None:
+
+        self._update_record(
+            model_class=Models.PrizeCardModel,
+            data=pc.to_dict(),
+            error_message=f"PrizeCard with ID {pc.id} not found",
+            id=pc.id,
         )
 
 ################################################################################

@@ -19,7 +19,21 @@ __all__ = (
     "TradingCardModel",
     "CardCollectionModel",
     "CardCountModel",
+    "PrizeCardModel",
 )
+
+################################################################################
+class PrizeCardModel(Base):
+
+    __tablename__ = "prize_cards"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("tcg_managers.guild_id", name="prize_cards_tcg_managers_fkey", ondelete="CASCADE"), nullable=False)
+    season = Column(Integer, nullable=False, server_default="0")
+    indexes = Column(ARRAY(Integer), nullable=False, server_default="{}")
+
+    # Relationships
+    manager = relationship("TCGManagerModel", back_populates="prize_cards", passive_deletes=True)
 
 ################################################################################
 class CardCountModel(Base):
@@ -80,5 +94,6 @@ class TCGManagerModel(Base):
     guild = relationship("GuildIDModel", back_populates="card_manager", passive_deletes=True)
     cards = relationship("TradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("CardCollectionModel", back_populates="manager", passive_deletes=True)
+    prize_cards = relationship("PrizeCardModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

@@ -83,12 +83,54 @@ class DatabaseInserter:
         return card
 
 ################################################################################
+    def wrestling_trading_card(self, guild_id: int, **kwargs) -> WrestlingTradingCardModel:
+
+        db = self._parent._get_db()
+
+        try:
+            if "index" in kwargs:
+                next_idx = kwargs.pop("index")
+            else:
+                query = db.query(WrestlingTradingCardModel)
+                results = query.all()
+                results.sort(key=lambda x: x.index)
+
+                current_indices = [field.index for field in results]
+                next_idx = next((i for i, order in enumerate(current_indices) if i != order), len(current_indices))
+
+            card = WrestlingTradingCardModel(guild_id=guild_id, index=next_idx, faction=kwargs.pop("faction", 0), **kwargs)
+            db.add(card)
+            db.commit()
+            db.refresh(card)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error adding trading card: {str(e)}")
+
+        return card
+
+################################################################################
     def card_collection(self, guild_id: int, user_id: int) -> CardCollectionModel:
 
         db = self._parent._get_db()
 
         try:
             collection = CardCollectionModel(guild_id=guild_id, user_id=user_id)
+            db.add(collection)
+            db.commit()
+            db.refresh(collection)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating card collection: {str(e)}")
+
+        return collection
+
+################################################################################
+    def wrestling_card_collection(self, guild_id: int, user_id: int) -> WrestlingCardCollectionModel:
+
+        db = self._parent._get_db()
+
+        try:
+            collection = WrestlingCardCollectionModel(guild_id=guild_id, user_id=user_id)
             db.add(collection)
             db.commit()
             db.refresh(collection)
@@ -113,5 +155,37 @@ class DatabaseInserter:
             raise ValueError(f"Error adding card count: {str(e)}")
 
         return card_count
+
+################################################################################
+    def wrestling_card_count(self, collection_id: int, card_id: int, quantity: int) -> WrestlingCardCountModel:
+
+        db = self._parent._get_db()
+
+        try:
+            card_count = WrestlingCardCountModel(collection_id=collection_id, card_id=card_id, quantity=quantity)
+            db.add(card_count)
+            db.commit()
+            db.refresh(card_count)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error adding card count: {str(e)}")
+
+        return card_count
+
+################################################################################
+    def prize_card(self, guild_id: int, season: int) -> PrizeCardModel:
+
+        db = self._parent._get_db()
+
+        try:
+            prize_card = PrizeCardModel(guild_id=guild_id, season=season)
+            db.add(prize_card)
+            db.commit()
+            db.refresh(prize_card)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating prize card: {str(e)}")
+
+        return prize_card
 
 ################################################################################

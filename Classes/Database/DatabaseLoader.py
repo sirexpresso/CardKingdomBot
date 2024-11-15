@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Dict, Any
+
 from sqlalchemy.orm import selectinload
 
 from .Models import *
 from .Schemas import *
+from .Schemas.TradingCardGame import LimitedManagerSchema, PrizeCardSchema
 
 if TYPE_CHECKING:
     from Database import Database
@@ -31,7 +33,10 @@ class DatabaseLoader:
             db = self._parent._get_db()
             guilds = db.query(GuildIDModel).options(
                 selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.cards),
+                selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.prize_cards),
                 selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.collections).selectinload(CardCollectionModel.cards),
+                selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.cards),
+                selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.collections).selectinload(WrestlingCardCollectionModel.cards),
             ).all()
         except Exception as e:
             print(e)
@@ -47,6 +52,9 @@ class DatabaseLoader:
                             match_days=guild.card_manager.match_days,
                             log_channel_id=guild.card_manager.log_channel_id,
                             cards=[TradingCardSchema.model_validate(card) for card in guild.card_manager.cards],
+                            limited_manager=LimitedManagerSchema(
+                                prize_cards=[PrizeCardSchema.model_validate(card) for card in guild.card_manager.prize_cards],
+                            ),
                             collections=[
                                 CardCollectionSchema(
                                     id=collection.id,
@@ -64,7 +72,29 @@ class DatabaseLoader:
                                 )
                                 for collection in guild.card_manager.collections
                             ],
-                        )
+                        ),
+                        wrestling_manager=WrestlingManagerSchema(
+                            match_days=guild.wrestling_tcg_manager.match_days,
+                            log_channel_id=guild.wrestling_tcg_manager.log_channel_id,
+                            cards=[WrestlingTradingCardSchema.model_validate(card) for card in guild.wrestling_tcg_manager.cards],
+                            collections=[
+                                CardCollectionSchema(
+                                    id=collection.id,
+                                    user_id=collection.user_id,
+                                    pulls=collection.pulls,
+                                    cooldown=collection.cooldown,
+                                    cards=[
+                                        CardCountSchema(
+                                            id=card.id,
+                                            card_id=card.card_id,
+                                            quantity=card.quantity,
+                                        )
+                                        for card in collection.cards
+                                    ],
+                                )
+                                for collection in guild.wrestling_tcg_manager.collections
+                            ],
+                        ),
                     )
                 )
             )

@@ -248,7 +248,7 @@ class WrestlingCardManager:
                 "Please select the season for the cards you are adding."
             )
         )
-        view = FroggeSelectView(interaction.user, Season.select_options())
+        view = FroggeSelectView(interaction.user, Season.select_options(), return_interaction=True)
 
         await interaction.respond(embed=prompt, view=view)
         await view.wait()
@@ -256,14 +256,12 @@ class WrestlingCardManager:
         if not view.complete or view.value is False:
             return
 
-        season = Season(int(view.value))
+        rawseason,inter=view.value
 
+        season = Season(int(rawseason))
 
         if not view.complete or view.value is False:
             return
-
-        raw_team, inter = view.value
-        team = Team(int(raw_team))
 
         modal = BasicNumberModal(
             title="Enter Starting Index",
@@ -306,7 +304,6 @@ class WrestlingCardManager:
             new_card = WrestlingTradingCard.new(
                 mgr=self,
                 season=season.value,
-                team=team.value,
                 name=card,
                 index=idx_range[i]
             )
@@ -322,7 +319,7 @@ class WrestlingCardManager:
                 f"{created_string}"
             ),
         )
-        await interaction.respond(embed=confirm)
+        await interaction.respond(embed=confirm, ephemeral=True)
 
 ################################################################################
     def _does_index_exist(self, index: int) -> bool:

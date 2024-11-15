@@ -91,7 +91,6 @@ class General(Cog):
         guild = self.bot[ctx.guild_id]
         await guild.check_completion_menu(ctx.interaction)
 
-
 ################################################################################
 def setup(bot: "CWTBot") -> None:
     

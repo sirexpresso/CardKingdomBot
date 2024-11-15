@@ -15,5 +15,6 @@ class GuildIDModel(Base):
 
     # Relationships
     card_manager = relationship("TCGManagerModel", back_populates="guild", uselist=False)
+    wrestling_tcg_manager = relationship("WrestlingTCGManagerModel", back_populates="guild", uselist=False)
 
 ################################################################################
