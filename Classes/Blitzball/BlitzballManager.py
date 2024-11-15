@@ -352,4 +352,5 @@ class BlitzballManager:
         for card in cards:
             collection.add_card(card)
 
+
 ################################################################################
