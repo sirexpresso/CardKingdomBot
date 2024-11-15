@@ -33,7 +33,7 @@ class WrestlingPrizeCardModel(Base):
     indexes = Column(ARRAY(Integer), nullable=False, server_default="{}")
 
     # Relationships
-    manager = relationship("WrestlingManagerModel", back_populates="wrestling_prize_cards", passive_deletes=True)
+    manager = relationship("WrestlingTCGManagerModel", back_populates="wrestling_prize_cards", passive_deletes=True)
 
 ################################################################################
 class WrestlingCardCountModel(Base):
@@ -94,5 +94,6 @@ class WrestlingTCGManagerModel(Base):
     guild = relationship("GuildIDModel", back_populates="wrestling_tcg_manager", passive_deletes=True)
     cards = relationship("WrestlingTradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
+    wrestling_prize_cards = relationship("WrestlingPrizeCardModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

@@ -36,7 +36,7 @@ class WrestlingPrizeCardSchema(BaseModel):
 ################################################################################
 class WrestlingLimitedManagerSchema(BaseModel):
 
-    prize_cards: List[WrestlingPrizeCardSchema]
+    wrestling_prize_cards: List[WrestlingPrizeCardSchema]
 
     class Config:
         from_attributes = True
@@ -75,6 +75,7 @@ class WrestlingManagerSchema(BaseModel):
     cards: List[WrestlingTradingCardSchema]
     collections: List[CardCollectionSchema]
     log_channel_id: Optional[int]
+    wrestling_limited_manager: WrestlingLimitedManagerSchema
 
     class Config:
         from_attributes = True

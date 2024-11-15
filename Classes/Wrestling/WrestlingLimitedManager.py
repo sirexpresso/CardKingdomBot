@@ -53,7 +53,7 @@ class WrestlingLimitedManager:
 
 ################################################################################
     @property
-    def prize_cards(self) -> List[WrestlingPrizeCard]:
+    def wrestling_prize_cards(self) -> List[WrestlingPrizeCard]:
 
         return self._prizes
 
