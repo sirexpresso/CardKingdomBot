@@ -67,6 +67,23 @@ class LimitedManagerSchema(BaseModel):
         from_attributes = True
 
 ################################################################################
+class WrestlingPrizeCardSchema(BaseModel):
+
+    id: int
+    season: int
+    indexes: List[int]
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class WrestlingLimitedManagerSchema(BaseModel):
+
+    prize_cards: List[WrestlingPrizeCardSchema]
+
+    class Config:
+        from_attributes = True
+################################################################################
 class TCGManagerSchema(BaseModel):
 
     match_days: List[int]
@@ -74,6 +91,8 @@ class TCGManagerSchema(BaseModel):
     collections: List[CardCollectionSchema]
     log_channel_id: Optional[int]
     limited_manager: LimitedManagerSchema
+    wrestling_limited_manager: WrestlingLimitedManagerSchema
+
 
     class Config:
         from_attributes = True

@@ -142,3 +142,13 @@ class DatabaseUpdater:
         )
 
 ################################################################################
+    def wrestling_prize_card(self, pc: PrizeCard) -> None:
+
+        self._update_record(
+            model_class=Models.WrestlingPrizeCardModel,
+            data=pc.to_dict(),
+            error_message=f"PrizeCard with ID {pc.id} not found",
+            id=pc.id,
+        )
+
+################################################################################

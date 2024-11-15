@@ -189,3 +189,19 @@ class DatabaseInserter:
         return prize_card
 
 ################################################################################
+    def wrestling_prize_card(self, guild_id: int, season: int) -> WrestlingPrizeCardModel:
+
+        db = self._parent._get_db()
+
+        try:
+            prize_card = WrestlingPrizeCardModel(guild_id=guild_id, season=season)
+            db.add(prize_card)
+            db.commit()
+            db.refresh(prize_card)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating prize card: {str(e)}")
+
+        return prize_card
+
+################################################################################

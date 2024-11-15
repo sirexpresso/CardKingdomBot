@@ -9,6 +9,8 @@ __all__ = (
     "WrestlingTradingCardSchema",
     "CardCollectionSchema",
     "CardCountSchema",
+    "WrestlingLimitedManagerSchema",
+    "WrestlingPrizeCardSchema",
 )
 
 ################################################################################
@@ -17,6 +19,24 @@ class CardCountSchema(BaseModel):
     id: int
     card_id: int
     quantity: int
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class WrestlingPrizeCardSchema(BaseModel):
+
+    id: int
+    season: int
+    indexes: List[int]
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class WrestlingLimitedManagerSchema(BaseModel):
+
+    prize_cards: List[WrestlingPrizeCardSchema]
 
     class Config:
         from_attributes = True
