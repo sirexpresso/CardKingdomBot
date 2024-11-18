@@ -19,7 +19,21 @@ __all__ = (
     "WrestlingTradingCardModel",
     "WrestlingCardCollectionModel",
     "WrestlingCardCountModel",
+    "WrestlingPrizeCardModel",
 )
+
+################################################################################
+class WrestlingPrizeCardModel(Base):
+
+    __tablename__ = "wrestling_prize_cards"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="prize_cards_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+    season = Column(Integer, nullable=False, server_default="0")
+    indexes = Column(ARRAY(Integer), nullable=False, server_default="{}")
+
+    # Relationships
+    manager = relationship("WrestlingTCGManagerModel", back_populates="wrestling_prize_cards", passive_deletes=True)
 
 ################################################################################
 class WrestlingCardCountModel(Base):
@@ -80,5 +94,6 @@ class WrestlingTCGManagerModel(Base):
     guild = relationship("GuildIDModel", back_populates="wrestling_tcg_manager", passive_deletes=True)
     cards = relationship("WrestlingTradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
+    wrestling_prize_cards = relationship("WrestlingPrizeCardModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

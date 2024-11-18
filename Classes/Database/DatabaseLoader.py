@@ -77,6 +77,10 @@ class DatabaseLoader:
                             match_days=guild.wrestling_tcg_manager.match_days,
                             log_channel_id=guild.wrestling_tcg_manager.log_channel_id,
                             cards=[WrestlingTradingCardSchema.model_validate(card) for card in guild.wrestling_tcg_manager.cards],
+                            wrestling_limited_manager=WrestlingLimitedManagerSchema(
+                                wrestling_prize_cards=[WrestlingPrizeCardSchema.model_validate(card)
+                                                       for card in guild.wrestling_tcg_manager.wrestling_prize_cards],
+                            ),
                             collections=[
                                 CardCollectionSchema(
                                     id=collection.id,

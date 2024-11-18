@@ -121,7 +121,7 @@ class CardManager:
         embed = self.status()
         view = CardManagerMenuView(interaction.user, self)
 
-        await interaction.respond(embed=embed, view=view)
+        await interaction.respond(embed=embed, view=view )
         await view.wait()
 
 ################################################################################
@@ -143,7 +143,7 @@ class CardManager:
         )
         view = FroggeSelectView(interaction.user, Season.select_options())
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -159,7 +159,7 @@ class CardManager:
         )
         view = FroggeSelectView(interaction.user, Team.select_options())
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -186,7 +186,7 @@ class CardManager:
         )
         view = FroggeMultiMenuSelect(interaction.user, cards)
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -247,7 +247,7 @@ class CardManager:
         )
         view = FroggeSelectView(interaction.user, Season.select_options())
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -263,7 +263,7 @@ class CardManager:
         )
         view = FroggeSelectView(interaction.user, Team.select_options(), return_interaction=True)
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -305,7 +305,7 @@ class CardManager:
                     f"{', '.join(str(i) for i in existing)}"
                 )
             )
-            await interaction.respond(embed=error)
+            await interaction.respond(embed=error )
             return
 
         created = []
