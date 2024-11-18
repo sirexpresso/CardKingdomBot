@@ -26,6 +26,7 @@ class BoosterPackOpenView(FroggeView):
             MixedSeasonsButton(),
             CloseMessageButton()
         ]
+
         for btn in button_list:
             self.add_item(btn)
         

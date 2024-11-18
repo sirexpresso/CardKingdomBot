@@ -286,9 +286,9 @@ class CardCollection:
 
         for chunk in chunks:
             embed = U.make_embed(
-                title=f"__{(await self.user).display_name}'s Collection__",
+                title=f"`{(await self.user).display_name}'s`\n __Collection__",
                 description="\n".join(chunk),
-                thumbnail_url=BotImages.CrownLogo,
+                thumbnail_url=BotImages.CRWCrown,
                 footer_text=(
                     f"Total: {total_owned} | "
                     f"Unique: {num_owned}/{len(self._mgr.card_manager)}"
@@ -458,6 +458,8 @@ class CardCollection:
                 f"{self._trade_card_str()}\n\n"
                 
                 f"{interaction.channel.mention}"
+                
+                f"Please click the link above to complete the trade by going into your collection and accepting it."
             ),
         )
 

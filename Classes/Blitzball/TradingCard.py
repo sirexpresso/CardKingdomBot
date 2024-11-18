@@ -326,7 +326,7 @@ class TradingCard:
                 ),
                 solution="Please provide a different index."
             )
-            await interaction.respond(embed=error, ephemeral=True)
+            await interaction.respond(embed=error)
             return
 
         self.index = modal.value

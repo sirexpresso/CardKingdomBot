@@ -6,6 +6,8 @@ from io import BytesIO
 
 from typing import TYPE_CHECKING, List, TypeVar, Any, Dict, Optional
 
+from Assets import BotImages
+
 import requests
 from PIL import Image, UnidentifiedImageError
 from discord import Embed, Interaction, File, User, TextChannel, SelectOption
@@ -150,7 +152,7 @@ class BlitzballManager:
         embed = await self.status()
         view = BlitzballManagerMenuView(interaction.user, self)
 
-        await interaction.respond(embed=embed, view=view)
+        await interaction.respond(embed=embed, view=view, ephemeral=True)
         await view.wait()
 
 ################################################################################
@@ -188,7 +190,8 @@ class BlitzballManager:
             title="__Open Booster Pack__",
             description=(
                 "Please select the type of booster pack you would like to open."
-            )
+            ),
+            image_url=BotImages.CardKingdom
         )
         view = BoosterPackOpenView(interaction.user, self)
 
@@ -307,7 +310,8 @@ class BlitzballManager:
         ]
         prompt = U.make_embed(
             title="which season would you like to check?",
-            description="please select the season you would like to check completion for..."
+            description="please select the season you would like to check completion for...",
+            image_url=BotImages.CardKingdom,
             )
         view = FroggeSelectView(interaction.user, Options)
 

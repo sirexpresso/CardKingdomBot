@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from Classes import CollectionManager, CWTBot, GuildData, TradingCard, Trade
 ################################################################################
 
-__all__ = ("Card", )
+__all__ = ("CardCollection", )
 
 CC = TypeVar("CC", bound="CardCollection")
 
@@ -357,7 +357,7 @@ class CardCollection:
                     ),
                     solution="NICE TRY! 😈"
                 )
-            )
+            , ephemeral=True)
             return
 
         # Make sure that all cards are in the user's collection
@@ -452,11 +452,16 @@ class CardCollection:
         prompt = U.make_embed(
             title="__Trade Request__",
             description=(
-                f"{(await self.user).mention} has requested to trade the following cards with you:\n\n"
+                f"**{(await self.user).mention} has requested to trade the following cards with you:**\n\n"
                 
-                f"{self._trade_card_str()}\n\n"
+                f"To Complete the Trade Follow the Instructions below\n\n" 
+                
+                f"Click on the link below and enter your Collection\n\n"
                 
                 f"{interaction.channel.mention}"
+                
+                f"Once in your collection A new button should be visible to 'Accept Trade'. Click on this and follow the Prompts.\n\n"
+
             ),
         )
 

@@ -27,6 +27,7 @@ class WrestlingManagerMenuView(FroggeView):
             AddCardsToUsersButton(),
             RemoveCardsFromUsersButton(),
             SetLogChannelButton(),
+            SetPrizeCardsButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -126,6 +127,22 @@ class SetLogChannelButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.set_log_channel(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class SetPrizeCardsButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Set Seasonal Prizes",
+            disabled=False,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.prize_card_menu(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################
