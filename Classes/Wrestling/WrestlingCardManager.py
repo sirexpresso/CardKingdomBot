@@ -124,7 +124,7 @@ class WrestlingCardManager:
         embed = self.status()
         view = CardManagerMenuView(interaction.user, self)
 
-        await interaction.respond(embed=embed, view=view)
+        await interaction.respond(embed=embed, view=view )
         await view.wait()
 
 ################################################################################
@@ -146,7 +146,7 @@ class WrestlingCardManager:
         )
         view = FroggeSelectView(interaction.user, Season.select_options())
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -319,7 +319,7 @@ class WrestlingCardManager:
                 f"{created_string}"
             ),
         )
-        await interaction.respond(embed=confirm, ephemeral=True)
+        await interaction.respond(embed=confirm)
 
 ################################################################################
     def _does_index_exist(self, index: int) -> bool:

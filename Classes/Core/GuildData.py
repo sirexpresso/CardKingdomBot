@@ -1,4 +1,5 @@
 from __future__ import annotations
+from Assets import BotImages
 
 from typing import TYPE_CHECKING, Any, Dict, Optional, Union, List
 
@@ -222,6 +223,7 @@ class GuildData:
         prompt = U.make_embed(
             title="What League?",
             description="Please select what league you are checking completion for.",
+            image_url=BotImages.CardKingdom,
         )
         view = FroggeSelectView(interaction.user, options)
 
@@ -239,13 +241,14 @@ class GuildData:
 ################################################################################
     async def check_wrestling_completion(self, interaction: Interaction):
 
-        prompt = U.make_error(
-            title="sorry...",
-            message="this feature is not implemented yet...",
-            solution="please try again later."
-        )
+       # prompt = U.make_error(
+         #   title="sorry...",
+          #  message="this feature is not implemented yet...",
+           # solution="please try again later."
+       # )
 
-        await interaction.respond(embed=prompt)
+        #await interaction.respond(embed=prompt)
+        await self.wrestling_manager.check_completion(interaction)#return
 
 ################################################################################
     async def check_blitzball_completion(self, interaction: Interaction):

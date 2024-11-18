@@ -4,6 +4,8 @@ from datetime import datetime
 import os
 from io import BytesIO
 
+from Assets import BotImages
+
 from typing import TYPE_CHECKING, List, TypeVar, Any, Dict, Optional
 
 import requests
@@ -17,6 +19,7 @@ from UI.TradingCardGame.Views.WrestlingManagerMenuView import WrestlingManagerMe
 from Utilities import Utilities as U
 from .WrestlingCardManager import WrestlingCardManager
 from .WrestlingCollectionManager import CollectionManager
+from .WrestlingLimitedManager import WrestlingLimitedManager
 from ..Enums import Weekday, CardRarity
 
 if TYPE_CHECKING:
@@ -36,7 +39,8 @@ class WrestlingManager:
         "_match_days",
         "_cards_mgr",
         "_collections",
-        "_log_channel"
+        "_log_channel",
+        "_wrestling_limited_mgr",
     )
 
 ################################################################################
@@ -47,6 +51,7 @@ class WrestlingManager:
         self._cards_mgr: WrestlingCardManager = WrestlingCardManager(self)
         self._collections: CollectionManager = CollectionManager(self)
         self._log_channel: LazyChannel = LazyChannel(self, None)
+        self._wrestling_limited_mgr: WrestlingLimitedManager = WrestlingLimitedManager(self)
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
@@ -139,7 +144,7 @@ class WrestlingManager:
         embed = await self.status()
         view = WrestlingManagerMenuView(interaction.user, self)
 
-        await interaction.respond(embed=embed, view=view)
+        await interaction.respond(embed=embed, view=view )
         await view.wait()
 
 ################################################################################
@@ -153,7 +158,7 @@ class WrestlingManager:
         )
         view = FroggeSelectView(interaction.user, Weekday.select_options(), multi_select=True)
 
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view )
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -172,7 +177,8 @@ class WrestlingManager:
             title="__Open Booster Pack__",
             description=(
                 "Please select the type of booster pack you would like to open."
-            )
+            ),
+            image_url=BotImages.CRWCrown
         )
         view = BoosterPackOpenView(interaction.user, self)
 
@@ -264,6 +270,10 @@ class WrestlingManager:
         await self._collections.remove_cards_from_user(interaction)
 
 ################################################################################
+    async def prize_card_menu(self, interaction: Interaction) -> None:
+        await self._wrestling_limited_mgr.prize_card_menu(interaction)
+
+    ################################################################################
     async def set_log_channel(self, interaction: Interaction) -> None:
 
         prompt = U.make_embed(
@@ -275,5 +285,66 @@ class WrestlingManager:
             return
 
         self.log_channel = channel
+
+################################################################################
+    async def check_completion(self, interaction: Interaction) -> None:
+
+        Options = [
+            SelectOption(
+                label="Season 1",
+                value="0"
+            ),
+            SelectOption(
+                label="Season 2",
+                value="1"
+            )
+        ]
+        prompt = U.make_embed(
+            title="which season would you like to check?",
+            description="please select the season you would like to check completion for...",
+            image_url=BotImages.CRWCrown
+            )
+        view = FroggeSelectView(interaction.user, Options)
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+        season = Season(int(view.value))
+
+        if season is Season.Season_One:
+            source = self.card_manager.season1_cards
+        elif season is Season.Season_Two:
+            source = self.card_manager.season2_cards
+        else:
+            source = self.card_manager.season3_cards
+
+        collection = self._collections[interaction.user.id]
+
+        completion_cards = next((p for p in self._wrestling_limited_mgr.wrestling_prize_cards if p.season == season), None)
+        if completion_cards is None:
+            await interaction.respond(f"there are no completion cards for season {season.proper_name}!" )
+            return
+
+        cards = [self.card_manager.get_card_by_index(c) for c in completion_cards.indexes]
+        for card in cards:
+            if card in collection:
+                await interaction.respond("You already have the limited cards. Thanks for being great!" )
+                return
+
+        remaining = source.copy()
+        for card in source:
+            if card.rarity is CardRarity.Limited:
+                remaining.remove(card)
+            if card in collection:
+                remaining.remove(card)
+
+        if len(remaining) != 0:
+            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!" )
+            return
+
+        for card in cards:
+            collection.add_card(card)
 
 ################################################################################
