@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 __all__ = ("BlitzballManagerMenuView",)
 
 ################################################################################
-
 class BlitzballManagerMenuView(FroggeView):
 
     def __init__(self, owner: User, mgr: BlitzballManager):
@@ -28,6 +27,7 @@ class BlitzballManagerMenuView(FroggeView):
             RemoveCardsFromUsersButton(),
             SetLogChannelButton(),
             SetPrizeCardsButton(),
+            RarityManagerButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -143,6 +143,22 @@ class SetPrizeCardsButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.prize_card_menu(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class RarityManagerButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Set Booster Rarity",
+            disabled=False,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.rarity_config_menu(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################

@@ -1,12 +1,23 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Type, TypeVar, Optional
+
+from attr.filters import exclude
+from discord import EmbedField, Embed, Interaction
+
+from Classes.Blitzball.RarityWeight import RarityWeight
+from UI.TradingCardGame import BoosterSlotConfigStatusView
+from Utilities import Utilities as U
+from Classes.Enums import CardRarity
+from UI.Common import FroggeSelectView
 
 if TYPE_CHECKING:
-    from Classes import BoosterConfiguration
+    from Classes import BoosterConfiguration, CWTBot
 ################################################################################
 
 __all__ = ("BoosterSlotConfig",)
+
+BSC = TypeVar("BSC", bound="BoosterSlotConfig")
 
 ################################################################################
 class BoosterSlotConfig:
@@ -26,5 +37,140 @@ class BoosterSlotConfig:
 
         self._order: int = kwargs.pop("order")
         self._weights: List[RarityWeight] = kwargs.get("weights", [])
+        
+################################################################################
+    @classmethod
+    def new(cls: Type[BSC], parent: BoosterConfiguration) -> BSC:
+
+        new_data = {"id" : 0, "Order" : 0}
+        return cls(parent, new_data["id"], order=new_data["Order"])
+
+################################################################################
+    def __getitem__(self, weight_id: int) -> Optional[RarityWeight]:
+
+        return next((w for w in self.weights if w.id == int(weight_id)), None)
+
+################################################################################
+    @property
+    def bot(self):
+        return self._parent.bot
+
+################################################################################
+    @property
+    def id(self) -> int:
+
+        return self._id
+
+################################################################################
+    @property
+    def order(self) -> int:
+        
+        return self._order
+    
+################################################################################
+    @property
+    def weights(self) -> List[RarityWeight]:
+
+        self._weights.sort(key=lambda x: x.rarity.value)
+        return self._weights
+
+################################################################################
+    def field(self) -> EmbedField:
+        
+        weight_total = sum(w.weight for w in self._weights)
+        rarity_list = ""
+
+        for weight in self.weights:
+            rarity_list += (
+                f"**{weight.rarity.proper_name}** - [`{((weight.weight / weight_total) * 100):.1f}%`]\n"
+            )
+        if not rarity_list:
+            rarity_list = f"No Rarities Assigned"
+        
+        return EmbedField(
+            name=f"__Pack Slot #{self.order+1}__",
+            value=f"{rarity_list}",
+            inline=True
+        )
+
+################################################################################
+    def status(self) -> Embed:
+
+        return U.make_embed(
+            title=f"Booster Card Configuration",
+            fields=[self.field()],
+        )
+
+################################################################################
+    async def menu(self, interaction: Interaction) -> None:
+
+        embed = self.status()
+        view = BoosterSlotConfigStatusView(interaction.user, self)
+
+        await interaction.respond(embed=embed, view=view)
+        await view.wait()
+
+################################################################################
+    async def add_rarity(self, interaction: Interaction) -> None:
+
+        exclusions = [w.rarity.value for w in self.weights]
+        options = [o for o in CardRarity.select_options() if int(o.value) not in exclusions]
+
+        prompt = U.make_embed(
+            title="Add Rarity",
+            description=f"Select Rarities for Card Slot",
+        )
+        view = FroggeSelectView(interaction.user, options)
+
+        await interaction.respond(view=view, embed=prompt)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        for value in view.value:
+            rarity = RarityWeight.new(self, CardRarity(int(value)))
+            self.weights.append(rarity)
+
+################################################################################
+    async def remove_rarity(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Remove Rarity",
+            description="Please Select the Rarity.",
+        )
+
+        options = [w.select_option() for w in self.weights]
+        view = FroggeSelectView(interaction.user, options)
+
+        await interaction.respond(view=view, embed=prompt)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        rarity = self[view.value]
+        await rarity.remove(interaction)
+
+################################################################################
+    async def modify_rarity(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Modify Rarity",
+            description="Please Select the Rarity.",
+        )
+
+        options = [w.select_option() for w in self.weights]
+        view = FroggeSelectView(interaction.user, options, return_interaction=True)
+
+        await interaction.respond(view=view, embed=prompt)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        rarity_id, inter = view.value
+        rarity = self[rarity_id]
+        await rarity.set_weight(inter)
 
 ################################################################################

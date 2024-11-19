@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Dict, Type
 
-from sqlalchemy.orm.sync import update
-
 from . import Models
 from ..Wrestling import WrestlingManager
 
