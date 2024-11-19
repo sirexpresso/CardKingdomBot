@@ -54,8 +54,8 @@ class CardCollection:
     @classmethod
     def new(cls: Type[CC], mgr: CollectionManager, user_id: int) -> CC:
 
-        new_id = mgr.bot.db.insert.wrestling_card_collection(mgr.guild_id, user_id)
-        return cls(mgr, new_id, user_id=user_id)
+        new_data = mgr.bot.db.insert.wrestling_card_collection(mgr.guild_id, user_id)
+        return cls(mgr, new_data.id, user_id=user_id)
 
 ################################################################################
     @classmethod

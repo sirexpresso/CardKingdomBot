@@ -53,8 +53,8 @@ class CardCollection:
     @classmethod
     def new(cls: Type[CC], mgr: CollectionManager, user_id: int) -> CC:
 
-        new_id = mgr.bot.db.insert.card_collection(mgr.guild_id, user_id)
-        return cls(mgr, new_id, user_id=user_id)
+        new_data = mgr.bot.db.insert.card_collection(mgr.guild_id, user_id)
+        return cls(mgr, new_data.id, user_id=user_id)
 
 ################################################################################
     @classmethod
@@ -200,7 +200,7 @@ class CardCollection:
 
         return {
             "pulls": self._pulls,
-            "cooldown": self._cooldown,
+            "cooldown": self._cooldown.isoformat() if self._cooldown is not None else None,
         }
 
 ################################################################################
@@ -399,7 +399,7 @@ class CardCollection:
         if user is None:
             return
 
-        await self._dm_trade_confirm(interaction, user)
+        await self._dm_trade_confirm(interaction, user, p1_count_list)
         self._mgr.create_trade(interaction.user, user, card_ids)
         print("Trade initiated.")
 
@@ -442,23 +442,26 @@ class CardCollection:
         return next((t for t in self.current_trades if t.id == trade_id), None)
 
 ################################################################################
-    def _trade_card_str(self) -> str:
+    @staticmethod
+    def _trade_card_str(card_list: List[CardCount]) -> str:
 
-        return "\n".join(f"- {c.card.index:03d}. {c.card.name} *(x{c.qty})*" for c in self._cards)
+        return "\n".join(f"- {c.card.index:03d}. {c.card.name}" for c in card_list)
 
 ################################################################################
-    async def _dm_trade_confirm(self, interaction: Interaction, user: User) -> None:
+    async def _dm_trade_confirm(self, interaction: Interaction, user: User, card_list: List[CardCount]) -> None:
 
         prompt = U.make_embed(
             title="__Trade Request__",
             description=(
                 f"**{(await self.user).mention} has requested to trade the following cards with you:**\n\n"
                 
+                f"{self._trade_card_str(card_list)}\n\n"
+                
                 f"To Complete the Trade Follow the Instructions below\n\n" 
                 
                 f"Click on the link below and enter your Collection\n\n"
                 
-                f"{interaction.channel.mention}"
+                f"{interaction.channel.mention}\n\n"
                 
                 f"Once in your collection A new button should be visible to 'Accept Trade'. Click on this and follow the Prompts.\n\n"
 
