@@ -20,7 +20,35 @@ __all__ = (
     "CardCollectionModel",
     "CardCountModel",
     "PrizeCardModel",
+    "BoosterSlotConfigModel",
+    "RarityWeightModel",
 )
+
+################################################################################
+class BoosterSlotConfigModel(Base):
+
+    __tablename__ = "booster_slot_configs"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("tcg_managers.guild_id", name="booster_slot_configs_tcg_managers_fkey", ondelete="CASCADE"), nullable=False)
+    order = Column(Integer, nullable=False, server_default="0")
+
+    # Relationships
+    manager = relationship("TCGManagerModel", back_populates="booster_slots", passive_deletes=True)
+    rarity_weights = relationship("RarityWeightModel", back_populates="slot", passive_deletes=True)
+
+################################################################################
+class RarityWeightModel(Base):
+
+    __tablename__ = "rarity_weights"
+
+    id  = Column(Integer, primary_key=True)
+    slot_id = Column(BigInteger, ForeignKey("booster_slot_config.id", name="booster_slot_config_rarity_weights_fkey", ondelete="CASCADE"), nullable=False)
+    weight = Column(Integer, nullable=False, server_default="1")
+    rarity = Column(Integer, nullable=False)
+
+    # Relationships
+    slot = relationship("BoosterSlotConfigModel", back_populates="rarity_weights", passive_deletes=True)
 
 ################################################################################
 class PrizeCardModel(Base):
@@ -95,5 +123,6 @@ class TCGManagerModel(Base):
     cards = relationship("TradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("CardCollectionModel", back_populates="manager", passive_deletes=True)
     prize_cards = relationship("PrizeCardModel", back_populates="manager", passive_deletes=True)
+    booster_slots = relationship("BoosterSlotConfigModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################
