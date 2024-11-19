@@ -9,4 +9,5 @@ from .Trade import Trade
 from .BoosterSlotConfig import BoosterSlotConfig
 from .LimitedManager import LimitedManager
 from .PrizeCard import PrizeCard
+from .RarityWeight import RarityWeight
 ################################################################################

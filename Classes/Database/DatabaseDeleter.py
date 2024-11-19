@@ -75,4 +75,23 @@ class DatabaseDeleter:
             identifier=card_count_id,
             error_message=f"WrestlingCardCountModel with ID {card_count_id} not found",
         )
+
+################################################################################
+    def booster_slot_configs(self, slot_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.BoosterSlotConfigModel,
+            identifier=slot_id,
+            error_message=f"BoosterSlotConfigModel with ID {slot_id} not found",
+        )
+
+################################################################################
+    def rairty_weight(self, weight_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.RarityWeightModel,
+            identifier=weight_id,
+            error_message=f"RarityWeightModel with ID {weight_id} not found",
+        )
+
 ################################################################################

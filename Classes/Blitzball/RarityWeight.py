@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type, TypeVar
+from typing import TYPE_CHECKING, Type, TypeVar, Any, Dict
 
 from discord import SelectOption, Interaction
 
@@ -38,8 +38,8 @@ class RarityWeight:
     @classmethod
     def new(cls: Type[RW], parent: BoosterSlotConfig, rarity: CardRarity) -> RW:
 
-        new_data = {"id" : 0}
-        return cls(parent, new_data["id"], rarity)
+        new_data = parent.bot.db.insert.rarity_weight(parent.id, rarity.value)
+        return cls(parent, new_data.id, rarity)
 
 ################################################################################
     def __eq__(self, other: RarityWeight) -> bool:
@@ -77,13 +77,18 @@ class RarityWeight:
 ################################################################################
     def update(self) -> None:
 
-        # self.bot.db.update.rarity_weight(self)
-        pass
+        self.bot.db.update.rarity_weight(self)
 
+################################################################################
+    def to_dict(self):
+        return{
+            "weight": self._weight,
+            "rarity": self.rarity.value,
+        }
 ################################################################################
     def delete(self) -> None:
 
-        # self.bot.db.delete.rarity_weight(self.id)
+        self.bot.db.delete.rarity_weight(self.id)
         self._parent.weights.remove(self)
 
 ################################################################################
@@ -120,5 +125,17 @@ class RarityWeight:
         if not view.complete or view.value is False:
             return
         self.delete()
+
+################################################################################
+    @classmethod
+    def load(cls: Type[RW], parent: BoosterSlotConfig, data: Dict[str, Any]):
+        self: RW = cls.__new__(cls)
+        self._id = data["id"]
+        self._parent = parent
+        self._weight = data["weight"]
+        self._rarity = CardRarity(data["rarity"])
+
+        return self
+
 
 ################################################################################

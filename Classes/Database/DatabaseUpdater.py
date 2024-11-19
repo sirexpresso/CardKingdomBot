@@ -150,3 +150,13 @@ class DatabaseUpdater:
         )
 
 ################################################################################
+    def rarity_weight(self, rw: RarityWeight) -> None:
+
+        self._update_record(
+            model_class=Models.RarityWeightModel,
+            data=rw.to_dict(),
+            error_message=f"RarityWeightModel with ID {rw.id} not found",
+            id=rw.id,
+        )
+
+################################################################################

@@ -101,7 +101,6 @@ class TCGManagerSchema(BaseModel):
     limited_manager: LimitedManagerSchema
     booster_slots: List[BoosterSlotConfigSchema]
 
-
     class Config:
         from_attributes = True
 

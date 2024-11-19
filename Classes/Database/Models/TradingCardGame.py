@@ -43,7 +43,7 @@ class RarityWeightModel(Base):
     __tablename__ = "rarity_weights"
 
     id  = Column(Integer, primary_key=True)
-    slot_id = Column(BigInteger, ForeignKey("booster_slot_config.id", name="booster_slot_config_rarity_weights_fkey", ondelete="CASCADE"), nullable=False)
+    slot_id = Column(BigInteger, ForeignKey("booster_slot_configs.id", name="booster_slot_config_rarity_weights_fkey", ondelete="CASCADE"), nullable=False)
     weight = Column(Integer, nullable=False, server_default="1")
     rarity = Column(Integer, nullable=False)
 
