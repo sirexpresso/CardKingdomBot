@@ -3,7 +3,6 @@ from __future__ import annotations
 import random
 from typing import TYPE_CHECKING, List, Dict, Any
 
-from attr import attributes
 from discord import Interaction, User
 
 from UI.Common import BasicTextModal
@@ -11,6 +10,7 @@ from Utilities import Utilities as U
 from Classes.Enums import Season
 from .CardCollection import CardCollection
 from .Trade import Trade
+from .BoosterConfiguration import BoosterConfiguration
 
 if TYPE_CHECKING:
     from Classes import BlitzballManager, CWTBot, CardManager, GuildData
@@ -25,6 +25,7 @@ class CollectionManager:
         "_mgr",
         "_collections",
         "_trades",
+        "_booster_config",
     )
 
 ################################################################################
@@ -34,6 +35,7 @@ class CollectionManager:
 
         self._collections: List[CardCollection] = []
         self._trades: List[Trade] = []
+        self._booster_config: BoosterConfiguration = BoosterConfiguration(self)
 
 ################################################################################
     def load_all(self, data: List[Dict[str, Any]]) -> None:
@@ -259,5 +261,8 @@ class CollectionManager:
         )
 
 ################################################################################
+    async def rarity_menu(self, interaction: Interaction) -> None:
 
+        await self._booster_config.menu(interaction)
 
+################################################################################

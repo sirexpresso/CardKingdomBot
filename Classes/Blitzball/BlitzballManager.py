@@ -204,6 +204,11 @@ class BlitzballManager:
         await self._collections.open_booster(interaction, season)
 
 ################################################################################
+    async def rarity_config_menu(self, interaction: Interaction) -> None:
+
+        await self._collections.rarity_menu(interaction)
+
+################################################################################
     async def generate_cards_image(self, cards: List[TradingCard]) -> str:
 
         slot_width = 150
@@ -355,5 +360,6 @@ class BlitzballManager:
 
         for card in cards:
             collection.add_card(card)
+
 
 ################################################################################
