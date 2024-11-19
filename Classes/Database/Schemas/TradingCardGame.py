@@ -9,6 +9,11 @@ __all__ = (
     "TradingCardSchema",
     "CardCollectionSchema",
     "CardCountSchema",
+    "LimitedManagerSchema",
+    "PrizeCardSchema",
+    "RarityWeightSchema",
+    "BoosterSlotConfigSchema",
+
 )
 
 ################################################################################
@@ -17,6 +22,26 @@ class CardCountSchema(BaseModel):
     id: int
     card_id: int
     quantity: int
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class RarityWeightSchema(BaseModel):
+
+    id: int
+    rarity: int
+    weight: int
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class BoosterSlotConfigSchema(BaseModel):
+
+    id: int
+    order: int
+    weights: List[RarityWeightSchema]
 
     class Config:
         from_attributes = True
@@ -67,17 +92,6 @@ class LimitedManagerSchema(BaseModel):
         from_attributes = True
 
 ################################################################################
-class WrestlingPrizeCardSchema(BaseModel):
-
-    id: int
-    season: int
-    indexes: List[int]
-
-    class Config:
-        from_attributes = True
-
-
-################################################################################
 class TCGManagerSchema(BaseModel):
 
     match_days: List[int]
@@ -85,6 +99,7 @@ class TCGManagerSchema(BaseModel):
     collections: List[CardCollectionSchema]
     log_channel_id: Optional[int]
     limited_manager: LimitedManagerSchema
+    booster_slots: List[BoosterSlotConfigSchema]
 
 
     class Config:
