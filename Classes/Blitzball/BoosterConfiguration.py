@@ -7,6 +7,7 @@ from discord import Embed, Interaction
 from UI.TradingCardGame import BoosterConfigurationMenuView
 from .BoosterSlotConfig import BoosterSlotConfig
 from Classes.Errors import MaxItemsReached
+from UI.Common import FroggeSelectView
 
 from Utilities import Utilities as U
 
@@ -76,10 +77,41 @@ class BoosterConfiguration:
 
 ################################################################################
     async def remove_slot(self, interaction: Interaction) -> None:
+        # prompt = U.make_embed(
+        #     title="Remove Slot",
+        #     description="Please Select the Slot.",
+        # )
+        #
+        # options = [w.select_option() for w in self.]
+        # view = FroggeSelectView(interaction.user, options)
+        #
+        # await interaction.respond(view=view, embed=prompt)
+        # await view.wait()
+        #
+        # if not view.complete or view.value is False:
+        #     return
+        #
+        # rarity = self[view.value]
+        # await rarity.remove(interaction)
         pass
 
 ################################################################################
     async def modify_slot(self, interaction: Interaction) -> None:
+        # prompt = U.make_embed(
+        #     title="Modify Slot",
+        #     description="Please Select the Slot.",
+        # )
+        #
+        # options = [w.select_option() for w in self.]
+        # view = FroggeSelectView(interaction.user, options)
+        #
+        # await interaction.respond(view=view, embed=prompt)
+        # await view.wait()
+        #
+        # if not view.complete or view.value is False:
+        #     return
+        #   rarity = self[view.value]
+        # await rarity.remove(interaction)
         pass
 
 ################################################################################
