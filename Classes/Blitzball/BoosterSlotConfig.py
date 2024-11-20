@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Type, TypeVar, Optional
+from typing import TYPE_CHECKING, List, Type, TypeVar, Optional, Dict, Any
 
 from attr.filters import exclude
-from discord import EmbedField, Embed, Interaction
+from discord import EmbedField, Embed, Interaction, SelectOption
 
 from Classes.Blitzball.RarityWeight import RarityWeight
 from UI.TradingCardGame import BoosterSlotConfigStatusView
 from Utilities import Utilities as U
 from Classes.Enums import CardRarity
-from UI.Common import FroggeSelectView
+from UI.Common import FroggeSelectView, ConfirmCancelView
 
 if TYPE_CHECKING:
     from Classes import BoosterConfiguration, CWTBot
@@ -42,8 +42,25 @@ class BoosterSlotConfig:
     @classmethod
     def new(cls: Type[BSC], parent: BoosterConfiguration) -> BSC:
 
-        new_data = {"id" : 0, "Order" : 0}
-        return cls(parent, new_data["id"], order=new_data["Order"])
+        new_data = parent.bot.db.insert.booster_slot_config(parent.guild_id)
+        return cls(parent, new_data.id, order=new_data.order)
+
+################################################################################
+    @classmethod
+    def load(cls: Type[BSC], parent: BoosterConfiguration, data: Dict[str, Any]):
+        self: BSC = cls.__new__(cls)
+
+        self._id = data["id"]
+        self._parent = parent
+        self._order = data["order"]
+        self._weights = [RarityWeight.load(self, w) for w in data["weights"]]
+
+        return self
+
+################################################################################
+    def __eq__(self, other: RarityWeight) -> bool:
+
+        return self.id == other.id
 
 ################################################################################
     def __getitem__(self, weight_id: int) -> Optional[RarityWeight]:
@@ -120,7 +137,7 @@ class BoosterSlotConfig:
             title="Add Rarity",
             description=f"Select Rarities for Card Slot",
         )
-        view = FroggeSelectView(interaction.user, options)
+        view = FroggeSelectView(interaction.user, options, multi_select=True)
 
         await interaction.respond(view=view, embed=prompt)
         await view.wait()
@@ -172,5 +189,29 @@ class BoosterSlotConfig:
         rarity_id, inter = view.value
         rarity = self[rarity_id]
         await rarity.set_weight(inter)
+
+################################################################################
+    def select_option(self) -> SelectOption:
+
+        return SelectOption(label=f"Slot #{self.order+1}", value=str(self.id))
+
+################################################################################
+    async def remove(self, interaction: Interaction) -> None:
+        prompt = U.make_embed(
+            title="Remove this Slot",
+            description="are you sure you want to remove this Slot?"
+        )
+        view = ConfirmCancelView(interaction.user)
+        await interaction.respond(view=view, embed=prompt)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+        self.delete()
+
+################################################################################
+    def delete(self):
+        self.bot.db.delete.booster_slot_configs(self.id)
+        self._parent._configs.remove(self)
 
 ################################################################################

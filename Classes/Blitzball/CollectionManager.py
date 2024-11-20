@@ -38,10 +38,11 @@ class CollectionManager:
         self._booster_config: BoosterConfiguration = BoosterConfiguration(self)
 
 ################################################################################
-    def load_all(self, data: List[Dict[str, Any]]) -> None:
+    def load_all(self, data: List[Dict[str, Any]], slotdata: List[Dict[str, Any]]) -> None:
 
         self._collections = [CardCollection.load(self, d) for d in data]
         self._trades = []
+        self._booster_config.load(slotdata)
 
 ################################################################################
     def __getitem__(self, user_id: int) -> CardCollection:

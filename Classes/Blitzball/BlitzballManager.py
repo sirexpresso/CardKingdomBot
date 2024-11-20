@@ -58,7 +58,7 @@ class BlitzballManager:
         self._match_days = [Weekday(d) for d in data["match_days"]]
 
         self._cards_mgr.load_all(data["cards"])
-        self._collections.load_all(data["collections"])
+        self._collections.load_all(data["collections"], data["booster_slots"])
         self._log_channel = LazyChannel(self, data["log_channel_id"])
         self._limited_mgr.load_all(data["limited_manager"])
 

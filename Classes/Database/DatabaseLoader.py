@@ -60,7 +60,7 @@ class DatabaseLoader:
                                 BoosterSlotConfigSchema(
                                     id=slot.id,
                                     order=slot.order,
-                                    weights=[RarityWeightSchema(weight) for weight in slot.rarity_weights],
+                                    weights=[RarityWeightSchema.model_validate(weight) for weight in slot.rarity_weights],
                                 )
                                 for slot in guild.card_manager.booster_slots
                             ],

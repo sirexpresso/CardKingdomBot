@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import os
 from typing import TYPE_CHECKING, Any, Dict, List
+from contextlib import contextmanager
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, Engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import sessionmaker, Session, scoped_session
 
 from .DatabaseInserter import DatabaseInserter
 from .DatabaseDeleter import DatabaseDeleter
@@ -41,12 +42,15 @@ class Database:
             os.getenv("DATABASE_URL")
             if os.getenv("DEBUG") == "True"
             else os.getenv("DATABASE_URL"),
-            pool_size=30,
+            pool_size=5,
             max_overflow=0,
             pool_pre_ping=True,
-            pool_timeout=30
+            pool_timeout=30,
+            pool_recycle=1800
         )
-        self._session = sessionmaker(autocommit=False, autoflush=False, bind=self._engine)
+        self._session = scoped_session(
+            sessionmaker(autocommit=False, autoflush=False, bind=self._engine)
+        )
 
         self._inserter: DatabaseInserter = DatabaseInserter(self)
         self._updater: DatabaseUpdater = DatabaseUpdater(self)
@@ -74,11 +78,7 @@ class Database:
 ################################################################################
     def _get_db(self) -> Session:
 
-        db = self._session()
-        try:
-            return db
-        finally:
-            db.close()
+        return self._session()
 
 ################################################################################
     def load_all(self) -> List[Dict[str, Any]]:
