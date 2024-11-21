@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from discord import User, Interaction, ButtonStyle
+from discord.ext.commands import Cooldown
 
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
@@ -28,6 +29,7 @@ class BlitzballManagerMenuView(FroggeView):
             SetLogChannelButton(),
             SetPrizeCardsButton(),
             RarityManagerButton(),
+            CooldownResetButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -159,6 +161,22 @@ class RarityManagerButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.rarity_config_menu(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class CooldownResetButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Reset Global Cooldown",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.cooldown_menu(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################

@@ -80,7 +80,6 @@ class GuildData:
         return self._wrestling_mgr
 
 ################################################################################
-
     async def get_or_fetch_channel(self, channel_id: Optional[int]) -> Optional[GuildChannel]:
 
         log.debug(self, f"Fetching Channel: {channel_id}")

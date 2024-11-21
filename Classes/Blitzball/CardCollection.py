@@ -46,7 +46,7 @@ class CardCollection:
 
         self._cards: List[CardCount] = kwargs.get("cards", [])
 
-        self._pulls: int = kwargs.get("pulls", 0)
+        self._pulls: int = kwargs.get("pulls", self.PULLS_PER_PERIOD)
         self._cooldown: Optional[datetime] = kwargs.get("cooldown")
 
 ################################################################################
@@ -120,12 +120,12 @@ class CardCollection:
     @property
     def remaining_pulls(self) -> int:
 
-        return max(0, self.PULLS_PER_PERIOD - self._pulls)
+        return self._pulls
 
     @remaining_pulls.setter
     def remaining_pulls(self, value: int) -> None:
 
-        self._pulls = max(0, value)
+        self._pulls = value
         self.update()
 
 ################################################################################
@@ -139,14 +139,6 @@ class CardCollection:
 
         self._cooldown = value
         self.update()
-
-    @property
-    def cooldown_reset(self) -> Optional[datetime]:
-
-        if self._cooldown is None:
-            return None
-
-        return self._cooldown + timedelta(seconds=self.COOLDOWN_SECONDS)
 
 ################################################################################
     @property
@@ -218,7 +210,7 @@ class CardCollection:
 
         cooldown_str = (
             "__**Cooldown Reset**__\n"
-            f"{U.format_dt(self.cooldown_reset)}\n"
+            f"{U.format_dt(self.cooldown_dt)}\n"
         ) if self.cooldown_dt is not None else ""
 
         return U.make_embed(
@@ -533,4 +525,30 @@ class CardCollection:
         await interaction.respond(embed=embed, ephemeral=True)
 
 ################################################################################
+    def is_eligible_for_pull(self) -> bool:
 
+        if self._pulls == 0:
+            return False
+
+        if self._cooldown is not None and self._cooldown >= datetime.now():
+            return False
+
+        return True
+
+################################################################################
+    def handle_pull(self) -> None:
+
+        self._pulls -= 1
+        if self._cooldown is None:
+            self._cooldown = datetime.now() + timedelta(seconds=self.COOLDOWN_SECONDS)
+        self.update()
+
+################################################################################
+    def reset_cooldown(self) -> None:
+
+        print(f"{self._user.id} cooldown reset")
+        self._cooldown = None
+        self._pulls = self.PULLS_PER_PERIOD
+        self.update()
+
+################################################################################

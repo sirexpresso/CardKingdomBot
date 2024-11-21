@@ -13,8 +13,8 @@ from PIL import Image, UnidentifiedImageError
 from discord import Embed, Interaction, File, User, TextChannel, SelectOption
 
 from Classes.Core.LazyLoadable import LazyChannel
-from UI.Common import FroggeSelectView
-from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView
+from UI.Common import FroggeSelectView, ConfirmCancelView
+from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView, CooldownMenuView
 from Utilities import Utilities as U
 from .CardManager import CardManager
 from .CollectionManager import CollectionManager
@@ -239,7 +239,7 @@ class BlitzballManager:
             except ValueError:
                 pass
 
-        filepath = f"TestFile.png"
+        filepath = f"CardsImage-{datetime.now().isoformat().replace(":", "_")}.png"
         canvas.save(filepath)
 
         file = File(filepath)
@@ -361,5 +361,58 @@ class BlitzballManager:
         for card in cards:
             collection.add_card(card)
 
+################################################################################
+    def check_cooldowns(self) -> None:
+
+        self._collections.check_cooldowns()
 
 ################################################################################
+    async def global_cooldown(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Reset Global Cooldown",
+            description="Reset everyones cooldowns"
+        )
+        view = ConfirmCancelView(interaction.user, return_interaction=True)
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        _, inter = view.value
+        await inter.response.defer(invisible=False, ephemeral=True)
+
+        for collection in self._collections.all_collections:
+            collection.reset_cooldown()
+
+        await inter.respond(f"Cooldown reset complete", ephemeral=True)
+
+################################################################################
+    async def single_cooldown(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="What User's Cooldown do you want to reset",
+            description=f"@ the user who's cooldown you want to reset.\n\n"
+
+        )
+        user = await U.listen_for(interaction, prompt, U.MentionableType.User)
+        if user is None:
+            return
+
+        collection = self._collections[user.id]
+        collection.reset_cooldown()
+
+################################################################################
+    async def cooldown_menu(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Cooldown Manager",
+            description="Which Cooldown are you resetting? (Global/User)...",
+        )
+        view = CooldownMenuView(interaction.user, self)
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+################################################################################
+

@@ -54,6 +54,11 @@ class PrizeCard:
         )
 
 ################################################################################
+    def __eq__(self, other: PrizeCard) -> bool:
+
+        return self.id == other.id
+
+################################################################################
     @property
     def bot(self) -> CWTBot:
 
@@ -87,6 +92,12 @@ class PrizeCard:
     def update(self) -> None:
 
         self.bot.db.update.prize_card(self)
+
+################################################################################
+    def delete(self) -> None:
+
+        self.bot.db.delete.prize_card(self.id)
+        self._mgr.prize_cards.remove(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
