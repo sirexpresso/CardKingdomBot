@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Type, TypeVar, Optional, Dict, Any
 
-from attr.filters import exclude
+import random
 from discord import EmbedField, Embed, Interaction, SelectOption
 
 from Classes.Blitzball.RarityWeight import RarityWeight
@@ -12,7 +12,7 @@ from Classes.Enums import CardRarity
 from UI.Common import FroggeSelectView, ConfirmCancelView
 
 if TYPE_CHECKING:
-    from Classes import BoosterConfiguration, CWTBot
+    from Classes import BoosterConfiguration, CWTBot, CardManager, TradingCard
 ################################################################################
 
 __all__ = ("BoosterSlotConfig",)
@@ -77,6 +77,12 @@ class BoosterSlotConfig:
     def id(self) -> int:
 
         return self._id
+
+################################################################################
+    @property
+    def card_manager(self) -> CardManager:
+
+        return self._parent._mgr.card_manager
 
 ################################################################################
     @property
@@ -211,7 +217,28 @@ class BoosterSlotConfig:
 
 ################################################################################
     def delete(self):
+
         self.bot.db.delete.booster_slot_configs(self.id)
         self._parent._configs.remove(self)
+
+################################################################################
+    def getrandomcard(self, card_list: List[TradingCard]) -> Optional[TradingCard]:
+
+        allowed_rarity = [w.rarity for w in self.weights]
+        allowed = [c for c in card_list if c.rarity in allowed_rarity]
+
+        if not allowed:
+            print(f"You've allowed a rarity that has no cards")
+            return
+
+        rarity_weights = {w.rarity : w.weight for w in self.weights}
+        cards = []
+        weights = []
+
+        for card in allowed:
+            cards.append(card)
+            weights.append(rarity_weights[card.rarity])
+
+        return random.choices(cards, weights=weights, k=1)[0]
 
 ################################################################################

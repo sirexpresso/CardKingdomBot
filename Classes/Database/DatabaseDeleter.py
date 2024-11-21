@@ -86,12 +86,21 @@ class DatabaseDeleter:
         )
 
 ################################################################################
-    def rairty_weight(self, weight_id: int) -> None:
+    def rarity_weight(self, weight_id: int) -> None:
 
         self._delete_record(
             model_class=Models.RarityWeightModel,
             identifier=weight_id,
             error_message=f"RarityWeightModel with ID {weight_id} not found",
+        )
+
+################################################################################
+    def prize_card(self, card_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.PrizeCardModel,
+            identifier=card_id,
+            error_message=f"PrizeCardModel with ID {card_id} not found",
         )
 
 ################################################################################

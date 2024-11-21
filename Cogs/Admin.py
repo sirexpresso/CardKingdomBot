@@ -62,6 +62,7 @@ class Admin(Cog):
 
         guild = self.bot[ctx.guild_id]
         await guild.wrestling_manager.menu(ctx.interaction)
+
 ################################################################################
     async def _admin_login(self, interaction: Interaction) -> bool:
 
@@ -86,6 +87,5 @@ class Admin(Cog):
 def setup(bot: "CWTBot") -> None:
     
     bot.add_cog(Admin(bot))
-
 
 ################################################################################

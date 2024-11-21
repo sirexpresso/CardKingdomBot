@@ -86,7 +86,7 @@ class CollectionManager:
 ################################################################################
     async def open_booster(self, interaction: Interaction, season: Season) -> None:
 
-        await interaction.response.defer(invisible=False)
+        await interaction.response.defer(ephemeral=True, invisible=False)
 
         qty = 3
         match season:
