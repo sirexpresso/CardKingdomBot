@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import random
+from datetime import datetime
 from typing import TYPE_CHECKING, List, Dict, Any
 
 from discord import Interaction, User
@@ -81,6 +81,12 @@ class CollectionManager:
 
 ################################################################################
     @property
+    def all_collections(self) -> List[CardCollection]:
+
+        return self._collections
+
+################################################################################
+    @property
     def current_trades(self) -> List[Trade]:
 
         return self._trades
@@ -88,7 +94,12 @@ class CollectionManager:
 ################################################################################
     async def open_booster(self, interaction: Interaction, season: Season) -> None:
 
-        await interaction.response.defer(invisible=False)
+        await interaction.response.defer(ephemeral=True, invisible=False)
+
+        coll = self[interaction.user.id]
+        if not coll.is_eligible_for_pull():
+            await interaction.respond("You have no more pulls left for this period.", ephemeral=True)
+            return
 
         qty = 3
         match season:
@@ -102,14 +113,14 @@ class CollectionManager:
                 cards = self.card_manager.all_cards
                 qty = 5
 
-        selection = []
-        for _ in range(qty):
-            selection.append(random.choice(cards))
+        selection = [
+            cfg.getrandomcard(cards)
+            for cfg in self._booster_config.card_configs[:qty]
+        ]
         selection.sort(key=lambda c: c.index)
         card_str = "\n".join(f"- {c.index:03d}. {c.name} ({c.rarity.proper_name})" for c in selection)
 
-        coll = self[interaction.user.id]
-        coll.remaining_pulls -= 1
+        coll.handle_pull()
         for card in selection:
             coll.add_card(card)
 
@@ -265,5 +276,12 @@ class CollectionManager:
     async def rarity_menu(self, interaction: Interaction) -> None:
 
         await self._booster_config.menu(interaction)
+
+################################################################################
+    def check_cooldowns(self) -> None:
+
+        for coll in self._collections:
+            if coll.cooldown_dt is not None and coll.cooldown_dt <= datetime.now():
+                coll.reset_cooldown()
 
 ################################################################################

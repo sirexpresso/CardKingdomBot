@@ -81,10 +81,12 @@ class RarityWeight:
 
 ################################################################################
     def to_dict(self):
+
         return{
             "weight": self._weight,
             "rarity": self.rarity.value,
         }
+
 ################################################################################
     def delete(self) -> None:
 

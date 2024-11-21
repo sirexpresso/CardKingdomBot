@@ -20,7 +20,7 @@ class General(Cog):
     def __init__(self, bot: "CWTBot"):
         
         self.bot: "CWTBot" = bot
-    
+
 ################################################################################
     @slash_command(
         name="eblbooster",

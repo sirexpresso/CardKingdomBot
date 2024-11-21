@@ -183,6 +183,7 @@ class WrestlingManager:
         view = BoosterPackOpenView(interaction.user, self)
 
         await interaction.respond(embed=prompt, view=view, ephemeral=True)
+
         await view.wait()
 
 ################################################################################
