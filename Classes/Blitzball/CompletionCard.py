@@ -12,12 +12,12 @@ if TYPE_CHECKING:
     from Classes import LimitedManager, CWTBot
 ################################################################################
 
-__all__ = ("PrizeCard", )
+__all__ = ("CompletionCard",)
 
 PC = TypeVar("PC", bound="PrizeCard")
 
 ################################################################################
-class PrizeCard:
+class CompletionCard:
 
     __slots__ = (
         "_id",
@@ -54,7 +54,7 @@ class PrizeCard:
         )
 
 ################################################################################
-    def __eq__(self, other: PrizeCard) -> bool:
+    def __eq__(self, other: CompletionCard) -> bool:
 
         return self.id == other.id
 

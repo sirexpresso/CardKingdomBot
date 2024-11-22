@@ -8,6 +8,8 @@ from discord import Attachment
 import cloudinary
 import cloudinary.uploader
 from dotenv import load_dotenv
+from logger import log
+import json
 
 from .GuildManager import GuildManager
 from Classes.Database import Database
@@ -76,7 +78,16 @@ class CWTBot(Bot):
 
         # Load all data from the database.
         payload = self._database.load_all()
-        # print(payload)
+
+        # try:
+        #     log_folder = "RuntimeLogs/"
+        #     file_path = log_folder + "payload.json"
+        #     os.makedirs(log_folder, exist_ok=True)
+        #     with open(file_path, 'w+', encoding='utf8') as file:
+        #         file.write(json.dumps(payload, indent=2))
+        #         log.info(None, f'Wrote payload to {file_path}')
+        # except OSError as e:
+        #     log.error(None, f'Error reading or writing to {file_path}: {e.args}')
 
         # Load data from the database into the guilds.
         for data in payload:

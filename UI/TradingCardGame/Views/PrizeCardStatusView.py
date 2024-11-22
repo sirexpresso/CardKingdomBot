@@ -8,7 +8,7 @@ from Assets import BotEmojis
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
-    from Classes import PrizeCard
+    from Classes import CompletionCard
 ################################################################################
 
 __all__ = ("PrizeCardStatusView",)
@@ -16,7 +16,7 @@ __all__ = ("PrizeCardStatusView",)
 ################################################################################
 class PrizeCardStatusView(FroggeView):
 
-    def __init__(self, owner: User, card: PrizeCard):
+    def __init__(self, owner: User, card: CompletionCard):
         
         super().__init__(owner, card)
         

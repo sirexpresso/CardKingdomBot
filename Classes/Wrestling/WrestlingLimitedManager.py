@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, List, Any, Dict
 from discord import Embed, EmbedField, Interaction
 
 from UI.Common import FroggeSelectView
-from UI.TradingCardGame import PrizeCardMenuView
+from UI.TradingCardGame import LimitedCardsMenuView
 from .WrestlingPrizeCard import WrestlingPrizeCard
 from Utilities import Utilities as U
 from Classes.Enums import Season
@@ -78,7 +78,7 @@ class WrestlingLimitedManager:
     async def prize_card_menu(self, interaction: Interaction) -> None:
 
         embed = self.status()
-        view = PrizeCardMenuView(interaction.user, self)
+        view = LimitedCardsMenuView(interaction.user, self)
 
         await interaction.respond(embed=embed, view=view)
         await view.wait()

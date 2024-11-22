@@ -97,6 +97,11 @@ class BlitzballManager:
 
         return self._cards_mgr
 
+    @property
+    def collection_manager(self) -> CollectionManager:
+
+        return self._collections
+
 ################################################################################
     @property
     def match_days(self) -> List[Weekday]:
@@ -239,7 +244,7 @@ class BlitzballManager:
             except ValueError:
                 pass
 
-        filepath = f"CardsImage-{datetime.now().isoformat().replace(":", "_")}.png"
+        filepath = f"CardsImage-{datetime.now().isoformat().replace(':', '_')}.png"
         canvas.save(filepath)
 
         file = File(filepath)
@@ -283,9 +288,9 @@ class BlitzballManager:
         await self._collections.remove_cards_from_user(interaction)
 
 ################################################################################
-    async def prize_card_menu(self, interaction: Interaction) -> None:
+    async def limited_cards_menu(self, interaction: Interaction) -> None:
 
-        await self._limited_mgr.prize_card_menu(interaction)
+        await self._limited_mgr.limited_cards_menu(interaction)
 
 ################################################################################
     async def set_log_channel(self, interaction: Interaction) -> None:
@@ -361,6 +366,24 @@ class BlitzballManager:
         for card in cards:
             collection.add_card(card)
 
+        if len(cards) > 1:
+            card_img = await self.generate_cards_image(cards)
+        else:
+            card_img = cards[0].image
+
+        prompt = U.make_embed(
+            title="Congratulations!",
+            description=f"You have completed the limited cards for season {season.proper_name}!",
+            image_url=card_img,
+            footer_icon=interaction.user.avatar.url,
+            footer_text=interaction.user.display_name
+        )
+        await interaction.respond(embed=prompt, ephemeral=True)
+
+        log_channel = await self.log_channel
+        if log_channel is not None:
+            await log_channel.send(embed=prompt)
+
 ################################################################################
     def check_cooldowns(self) -> None:
 
@@ -415,4 +438,8 @@ class BlitzballManager:
         await view.wait()
 
 ################################################################################
+    async def enter_password(self, interaction: Interaction, pw: str) -> None:
 
+        await self._limited_mgr.enter_password(interaction, pw)
+
+################################################################################

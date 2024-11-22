@@ -13,8 +13,18 @@ __all__ = (
     "PrizeCardSchema",
     "RarityWeightSchema",
     "BoosterSlotConfigSchema",
-
+    "CardPasswordSchema",
 )
+
+################################################################################
+class CardPasswordSchema(BaseModel):
+
+    id: int
+    indexes: List[int]
+    password: str
+
+    class Config:
+        from_attributes = True
 
 ################################################################################
 class CardCountSchema(BaseModel):
@@ -87,6 +97,7 @@ class PrizeCardSchema(BaseModel):
 class LimitedManagerSchema(BaseModel):
 
     prize_cards: List[PrizeCardSchema]
+    passwords: List[CardPasswordSchema]
 
     class Config:
         from_attributes = True

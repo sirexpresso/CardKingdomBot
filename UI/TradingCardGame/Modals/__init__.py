@@ -1,1 +1,2 @@
+from .AddPasswordModal import AddPasswordModal
 ################################################################################

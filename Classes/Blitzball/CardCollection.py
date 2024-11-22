@@ -227,7 +227,7 @@ class CardCollection:
                 f"[`{len(self.current_trades)}`] **Current Trades**\n\n"
                 
                 "__**Current Pulls**__\n"
-                f"[`{self._pulls}/{self.PULLS_PER_PERIOD}`] pulls remaining\n\n"
+                f"[`{self.remaining_pulls}/{self.PULLS_PER_PERIOD}`] pulls remaining\n\n"
                 
                 f"{cooldown_str}"
             ),
@@ -530,7 +530,7 @@ class CardCollection:
         if self._pulls == 0:
             return False
 
-        if self._cooldown is not None and self._cooldown >= datetime.now():
+        if self._cooldown is not None and self._cooldown < datetime.now():
             return False
 
         return True

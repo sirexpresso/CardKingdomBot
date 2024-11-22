@@ -104,3 +104,12 @@ class DatabaseDeleter:
         )
 
 ################################################################################
+    def card_password(self, password_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.CardPasswordModel,
+            identifier=password_id,
+            error_message=f"CardPasswordModel with ID {password_id} not found",
+        )
+
+################################################################################

@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Any, Dict
+from typing import TYPE_CHECKING, List, Any, Dict, Optional
 
 from discord import Embed, EmbedField, Interaction
 
-from UI.Common import FroggeSelectView
-from UI.TradingCardGame import PrizeCardMenuView
-from .PrizeCard import PrizeCard
+from UI.Common import FroggeSelectView, FroggeMultiMenuSelect
+from UI.TradingCardGame import LimitedCardsMenuView, AddPasswordModal
+from .CompletionCard import CompletionCard
 from Utilities import Utilities as U
 from Classes.Enums import Season
+from .CardPassword import CardPassword
+from ..Errors import MaxItemsReached
 
 if TYPE_CHECKING:
     from Classes import BlitzballManager, CWTBot
@@ -23,7 +25,10 @@ class LimitedManager:
         "_mgr",
         "_giveaway_mgr",
         "_prizes",
+        "_passwords",
     )
+
+    MAX_PASSWORDS = 80
 
 ################################################################################
     def __init__(self, mgr: BlitzballManager, **kwargs) -> None:
@@ -31,12 +36,14 @@ class LimitedManager:
         self._mgr: BlitzballManager = mgr
 
         # self._giveaway_mgr: GiveawayManager = GiveawayManager(self)
-        self._prizes: List[PrizeCard] = kwargs.get("prizes", [])
+        self._prizes: List[CompletionCard] = kwargs.get("prizes", [])
+        self._passwords: List[CardPassword] = kwargs.get("passwords", [])
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
 
-        self._prizes = [PrizeCard.load(self, d) for d in data["prize_cards"]]
+        self._prizes = [CompletionCard.load(self, d) for d in data["prize_cards"]]
+        self._passwords = [CardPassword.load(self, d) for d in data["passwords"]]
 
 ################################################################################
     @property
@@ -52,7 +59,7 @@ class LimitedManager:
 
 ################################################################################
     @property
-    def prize_cards(self) -> List[PrizeCard]:
+    def prize_cards(self) -> List[CompletionCard]:
 
         return self._prizes
 
@@ -62,7 +69,9 @@ class LimitedManager:
         return U.make_embed(
             title="Limited Manager",
             description=(
-                "There is not current giveaway running."
+                "There is no current giveaway running.\n\n"
+                
+                f"[`{len(self._passwords)}`] Passwords Registered"
             ),
             fields=[
                 EmbedField(
@@ -74,16 +83,16 @@ class LimitedManager:
         )
 
 ################################################################################
-    async def prize_card_menu(self, interaction: Interaction) -> None:
+    async def limited_cards_menu(self, interaction: Interaction) -> None:
 
         embed = self.status()
-        view = PrizeCardMenuView(interaction.user, self)
+        view = LimitedCardsMenuView(interaction.user, self)
 
         await interaction.respond(embed=embed, view=view)
         await view.wait()
 
 ################################################################################
-    def get_season(self, season: Season) -> List[PrizeCard]:
+    def get_season(self, season: Season) -> List[CompletionCard]:
 
         return [p for p in self._prizes if p.season == season]
 
@@ -108,7 +117,7 @@ class LimitedManager:
             await existing[0].menu(interaction)
             return
 
-        prize = PrizeCard.new(self, season)
+        prize = CompletionCard.new(self, season)
         self._prizes.append(prize)
 
         await prize.menu(interaction)
@@ -160,5 +169,119 @@ class LimitedManager:
             return
 
         await existing[0].menu(interaction)
+
+################################################################################
+    def _get_password(self, pw_id: int) -> Optional[CardPassword]:
+
+        return next((p for p in self._passwords if p.id == int(pw_id)), None)
+
+################################################################################
+    async def add_password(self, interaction) -> None:
+
+        if len(self._passwords) >= self.MAX_PASSWORDS:
+            error = MaxItemsReached("Card Passwords", self.MAX_PASSWORDS)
+            await interaction.respond(embed=error, ephemeral=True)
+            return
+
+        modal = AddPasswordModal()
+
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        indexes, password = modal.value
+
+        remaining = indexes.copy()
+        for i in indexes:
+            if self._mgr.card_manager.get_card_by_index(i):
+                remaining.remove(i)
+
+        if remaining:
+            await interaction.respond(
+                f"The following indexes do not exist: {', '.join(str(i) for i in remaining)}"
+            )
+            return
+
+        new_password = CardPassword.new(self, indexes, password)
+        self._passwords.append(new_password)
+
+        await interaction.respond("Password Added")
+
+################################################################################
+    async def remove_password(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="__Remove Password__",
+            description="Select the password you want to remove."
+        )
+        options = [w.select_option() for w in self._passwords]
+        view = FroggeMultiMenuSelect(interaction.user, options)
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        password = self._get_password(view.value)
+        await password.remove(interaction)
+
+        await interaction.respond("Password Removed")
+
+################################################################################
+    async def enter_password(self, interaction: Interaction, pw: str) -> None:
+
+        password = next((p for p in self._passwords if p.password.lower() == pw.lower()), None)
+        if password is None:
+            error = U.make_error(
+                title="Invalid Password",
+                message="The password you entered is invalid.",
+                solution="Please try again. ♥"
+            )
+            await interaction.respond(embed=error, ephemeral=True)
+            return
+
+        cards = [self._mgr.card_manager.get_card_by_index(i) for i in password.indexes]
+        for c in cards:
+            if c is None:
+                error = U.make_error(
+                    title="Invalid Password",
+                    message="One or more cards have been removed from the system.",
+                    solution="Please contact an admin for assistance. ♥"
+                )
+                await interaction.respond(embed=error, ephemeral=True)
+                return
+
+        collection = self._mgr.collection_manager[interaction.user.id]
+        remaining = cards.copy()
+
+        for card in cards:
+            if card in collection:
+                remaining.remove(card)
+
+        if not remaining:
+            error = U.make_error(
+                title="Invalid Password",
+                message="You have already received all of the cards from this password.",
+                solution="Please try another password. ♥"
+            )
+            await interaction.respond(embed=error, ephemeral=True)
+            return
+
+        for card in remaining:
+            collection.add_card(card)
+
+        card_str = "\n".join([f"- {card.index}. {card.name}" for card in cards])
+        confirm = U.make_embed(
+            title="Password Accepted",
+            description=(
+                f"Congratulations! You have received the following card(s):\n\n"
+                
+                f"{card_str}"
+            )
+        )
+        await interaction.respond(embed=confirm, ephemeral=True)
 
 ################################################################################
