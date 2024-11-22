@@ -371,7 +371,7 @@ class BlitzballManager:
 
         prompt = U.make_embed(
             title="Reset Global Cooldown",
-            description="Reset everyones cooldowns"
+            description="Reset everyone's cooldowns"
         )
         view = ConfirmCancelView(interaction.user, return_interaction=True)
         await interaction.respond(embed=prompt, view=view)
