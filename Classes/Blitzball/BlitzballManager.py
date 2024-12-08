@@ -238,8 +238,8 @@ class BlitzballManager:
                 canvas.paste(card_image, position, card_image)
             except ValueError:
                 pass
-
-        filepath = f"CardsImage-{datetime.now().isoformat().replace(":", "_")}.png"
+        date_str = datetime.now().isoformat().replace(":", "_")
+        filepath = f"CardsImage-{date_str}.png"
         canvas.save(filepath)
 
         file = File(filepath)
