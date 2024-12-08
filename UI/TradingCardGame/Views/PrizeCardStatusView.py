@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 
@@ -9,6 +9,7 @@ from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
     from Classes import PrizeCard
+    from Classes.Wrestling.WrestlingPrizeCard import WrestlingPrizeCard
 ################################################################################
 
 __all__ = ("PrizeCardStatusView",)
@@ -16,7 +17,7 @@ __all__ = ("PrizeCardStatusView",)
 ################################################################################
 class PrizeCardStatusView(FroggeView):
 
-    def __init__(self, owner: User, card: PrizeCard):
+    def __init__(self, owner: User, card: Union[PrizeCard, WrestlingPrizeCard]):
         
         super().__init__(owner, card)
         

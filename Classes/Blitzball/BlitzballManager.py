@@ -14,7 +14,7 @@ from discord import Embed, Interaction, File, User, TextChannel, SelectOption
 
 from Classes.Core.LazyLoadable import LazyChannel
 from UI.Common import FroggeSelectView, ConfirmCancelView
-from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView, CooldownMenuView
+from UI.TradingCardGame import TCGManagerMenuView, BoosterPackOpenView, CooldownMenuView
 from Utilities import Utilities as U
 from .CardManager import CardManager
 from .CollectionManager import CollectionManager
@@ -150,7 +150,7 @@ class BlitzballManager:
     async def menu(self, interaction: Interaction) -> None:
 
         embed = await self.status()
-        view = BlitzballManagerMenuView(interaction.user, self)
+        view = TCGManagerMenuView(interaction.user, self)
 
         await interaction.respond(embed=embed, view=view, ephemeral=True)
         await view.wait()

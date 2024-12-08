@@ -4,4 +4,5 @@ if TYPE_CHECKING:
     from .Core import *
     from .Database import *
     from .Enums import *
+    from .Wrestling import *
 ################################################################################

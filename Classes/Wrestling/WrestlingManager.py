@@ -13,12 +13,11 @@ from PIL import Image, UnidentifiedImageError
 from discord import Embed, Interaction, File, User, TextChannel, SelectOption
 
 from Classes.Core.LazyLoadable import LazyChannel
-from UI.Common import FroggeSelectView
-from UI.TradingCardGame import BoosterPackOpenView
-from UI.TradingCardGame.Views.WrestlingManagerMenuView import WrestlingManagerMenuView
+from UI.Common import FroggeSelectView, ConfirmCancelView
+from UI.TradingCardGame import BoosterPackOpenView, CooldownMenuView, TCGManagerMenuView
 from Utilities import Utilities as U
 from .WrestlingCardManager import WrestlingCardManager
-from .WrestlingCollectionManager import CollectionManager
+from .WrestlingCollectionManager import WrestlingCollectionManager
 from .WrestlingLimitedManager import WrestlingLimitedManager
 from ..Enums import Weekday, CardRarity
 
@@ -49,18 +48,19 @@ class WrestlingManager:
         self._match_days: List[Weekday] = []
 
         self._cards_mgr: WrestlingCardManager = WrestlingCardManager(self)
-        self._collections: CollectionManager = CollectionManager(self)
+        self._collections: WrestlingCollectionManager = WrestlingCollectionManager(self)
         self._log_channel: LazyChannel = LazyChannel(self, None)
         self._wrestling_limited_mgr: WrestlingLimitedManager = WrestlingLimitedManager(self)
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
+
         self._match_days = [Weekday(d) for d in data["match_days"]]
 
         self._cards_mgr.load_all(data["cards"])
-        self._collections.load_all(data["collections"])
+        self._collections.load_all(data["collections"], data["booster_slots"])
         self._log_channel = LazyChannel(self, data["log_channel_id"])
-        print("Done")
+        self._wrestling_limited_mgr.load_all(data["wrestling_limited_manager"])
 
 ################################################################################
     @property
@@ -142,7 +142,7 @@ class WrestlingManager:
     async def menu(self, interaction: Interaction) -> None:
 
         embed = await self.status()
-        view = WrestlingManagerMenuView(interaction.user, self)
+        view = TCGManagerMenuView(interaction.user, self)
 
         await interaction.respond(embed=embed, view=view )
         await view.wait()
@@ -347,5 +347,59 @@ class WrestlingManager:
 
         for card in cards:
             collection.add_card(card)
+
+################################################################################
+    def check_cooldowns(self) -> None:
+
+        self._collections.check_cooldowns()
+
+################################################################################
+    async def global_cooldown(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Reset Global Cooldown",
+            description="Reset everyone's cooldowns"
+        )
+        view = ConfirmCancelView(interaction.user, return_interaction=True)
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        _, inter = view.value
+        await inter.response.defer(invisible=False, ephemeral=True)
+
+        for collection in self._collections.all_collections:
+            collection.reset_cooldown()
+
+        await inter.respond(f"Cooldown reset complete", ephemeral=True)
+
+################################################################################
+    async def single_cooldown(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="What User's Cooldown do you want to reset",
+            description=f"@ the user who's cooldown you want to reset.\n\n"
+
+        )
+        user = await U.listen_for(interaction, prompt, U.MentionableType.User)
+        if user is None:
+            return
+
+        collection = self._collections[user.id]
+        collection.reset_cooldown()
+
+################################################################################
+
+    async def cooldown_menu(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="Cooldown Manager",
+            description="Which Cooldown are you resetting? (Global/User)...",
+        )
+        view = CooldownMenuView(interaction.user, self)
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
 
 ################################################################################

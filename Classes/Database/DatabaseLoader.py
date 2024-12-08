@@ -38,6 +38,8 @@ class DatabaseLoader:
                 selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.cards),
                 selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.collections).selectinload(WrestlingCardCollectionModel.cards),
                 selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.booster_slots).selectinload(BoosterSlotConfigModel.rarity_weights),
+                selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.wrestling_prize_cards),
+                selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.booster_slots).selectinload(WrestlingBoosterSlotConfigModel.rarity_weights),
             ).all()
         except Exception as e:
             print(e)
@@ -90,6 +92,14 @@ class DatabaseLoader:
                                 wrestling_prize_cards=[WrestlingPrizeCardSchema.model_validate(card)
                                                        for card in guild.wrestling_tcg_manager.wrestling_prize_cards],
                             ),
+                            booster_slots=[
+                                WrestlingBoosterSlotConfigSchema(
+                                    id=slot.id,
+                                    order=slot.order,
+                                    weights=[WrestlingRarityWeightSchema.model_validate(weight) for weight in slot.rarity_weights],
+                                )
+                                for slot in guild.wrestling_tcg_manager.booster_slots
+                            ],
                             collections=[
                                 CardCollectionSchema(
                                     id=collection.id,

@@ -20,8 +20,35 @@ __all__ = (
     "WrestlingCardCollectionModel",
     "WrestlingCardCountModel",
     "WrestlingPrizeCardModel",
+    "WrestlingBoosterSlotConfigModel",
+    "WrestlingRarityWeightModel",
 )
 
+################################################################################
+class WrestlingBoosterSlotConfigModel(Base):
+
+    __tablename__ = "wrestling_booster_slot_configs"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="booster_slot_configs_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+    order = Column(Integer, nullable=False, server_default="0")
+
+    # Relationships
+    manager = relationship("WrestlingTCGManagerModel", back_populates="booster_slots", passive_deletes=True)
+    rarity_weights = relationship("WrestlingRarityWeightModel", back_populates="slot", passive_deletes=True)
+
+################################################################################
+class WrestlingRarityWeightModel(Base):
+
+    __tablename__ = "wrestling_rarity_weights"
+
+    id = Column(Integer, primary_key=True)
+    slot_id = Column(BigInteger, ForeignKey("wrestling_booster_slot_configs.id", name="booster_slot_config_rarity_weights_fkey", ondelete="CASCADE"), nullable=False)
+    weight = Column(Integer, nullable=False, server_default="1")
+    rarity = Column(Integer, nullable=False)
+
+    # Relationships
+    slot = relationship("WrestlingBoosterSlotConfigModel", back_populates="rarity_weights", passive_deletes=True)
 ################################################################################
 class WrestlingPrizeCardModel(Base):
 
@@ -95,5 +122,6 @@ class WrestlingTCGManagerModel(Base):
     cards = relationship("WrestlingTradingCardModel", back_populates="manager", passive_deletes=True)
     collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
     wrestling_prize_cards = relationship("WrestlingPrizeCardModel", back_populates="manager", passive_deletes=True)
+    booster_slots = relationship("WrestlingBoosterSlotConfigModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

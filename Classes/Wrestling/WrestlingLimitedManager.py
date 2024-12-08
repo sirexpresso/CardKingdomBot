@@ -115,4 +115,51 @@ class WrestlingLimitedManager:
         await prize.menu(interaction)
 
 ################################################################################
+    async def remove_card(self, interaction: Interaction) -> None:
 
+        prompt = U.make_embed(
+            title="__Remove Prize Card__",
+            description="Select the season for the card you want to remove."
+        )
+        view = FroggeSelectView(interaction.user, Season.select_options())
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        season = Season(int(view.value))
+        existing = self.get_season(season)
+        if not existing:
+            await interaction.respond(f"There are no cards set for this season")
+            return
+
+        for card in existing:
+            card.delete()
+        await interaction.respond(f"Cards Deleted")
+
+################################################################################
+    async def modify_card(self, interaction: Interaction) -> None:
+
+        prompt = U.make_embed(
+            title="__Modify Prize Card__",
+            description="Select the season for the card you want to modify."
+        )
+        view = FroggeSelectView(interaction.user, Season.select_options())
+
+        await interaction.respond(embed=prompt, view=view)
+        await view.wait()
+
+        if not view.complete or view.value is False:
+            return
+
+        season = Season(int(view.value))
+        existing = self.get_season(season)
+        if not existing:
+            await interaction.respond(f"There are no cards set for this season")
+            return
+
+        await existing[0].menu(interaction)
+
+################################################################################

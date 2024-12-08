@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 
@@ -9,6 +9,7 @@ from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
     from Classes import LimitedManager
+    from Classes.Wrestling.WrestlingLimitedManager import WrestlingLimitedManager
 ################################################################################
 
 __all__ = ("PrizeCardMenuView",)
@@ -16,7 +17,7 @@ __all__ = ("PrizeCardMenuView",)
 ################################################################################
 class PrizeCardMenuView(FroggeView):
 
-    def __init__(self, owner: User, mgr: LimitedManager):
+    def __init__(self, owner: User, mgr: Union[LimitedManager, WrestlingLimitedManager]):
         
         super().__init__(owner, mgr)
         

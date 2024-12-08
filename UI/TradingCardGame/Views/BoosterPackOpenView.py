@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 
 from Classes.Enums import Season
+
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
     from Classes import BlitzballManager
+    from Classes.Wrestling import WrestlingManager
 ################################################################################
 
 __all__ = ("BoosterPackOpenView",)
@@ -16,7 +18,7 @@ __all__ = ("BoosterPackOpenView",)
 ################################################################################
 class BoosterPackOpenView(FroggeView):
 
-    def __init__(self, owner: User, mgr: BlitzballManager):
+    def __init__(self, owner: User, mgr: Union[BlitzballManager,WrestlingManager]):
         
         super().__init__(owner, mgr)
         
