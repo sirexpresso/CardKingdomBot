@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from datetime import datetime
 from typing import TYPE_CHECKING, List, Dict, Any
 
 from attr import attributes
@@ -9,23 +10,25 @@ from discord import Interaction, User
 from UI.Common import BasicTextModal
 from Utilities import Utilities as U
 from Classes.Enums import Season
-from .WrestlingCardCollection import CardCollection
+from .WrestlingCardCollection import WrestlingCardCollection
 from .WrestlingTrade import Trade
+from .WrestlingBoosterConfiguration import WrestlingBoosterConfiguration
 
 if TYPE_CHECKING:
     from Classes import (CWTBot, GuildData)
     from Classes.Wrestling import (WrestlingManager, WrestlingCardManager)
 ################################################################################
 
-__all__ = ("CollectionManager", )
+__all__ = ("WrestlingCollectionManager", )
 
 ################################################################################
-class CollectionManager:
+class WrestlingCollectionManager:
 
     __slots__ = (
         "_mgr",
         "_collections",
         "_trades",
+        "_booster_config",
     )
 
 ################################################################################
@@ -33,22 +36,24 @@ class CollectionManager:
 
         self._mgr: WrestlingManager = mgr
 
-        self._collections: List[CardCollection] = []
+        self._collections: List[WrestlingCardCollection] = []
         self._trades: List[Trade] = []
+        self._booster_config: WrestlingBoosterConfiguration = WrestlingBoosterConfiguration(self)
 
 ################################################################################
-    def load_all(self, data: List[Dict[str, Any]]) -> None:
+    def load_all(self, data: List[Dict[str, Any]], slotdata: List[Dict[str, Any]]) -> None:
 
-        self._collections = [CardCollection.load(self, d) for d in data]
+        self._collections = [WrestlingCardCollection.load(self, d) for d in data]
         self._trades = []
+        self._booster_config.load(slotdata)
 
 ################################################################################
-    def __getitem__(self, user_id: int) -> CardCollection:
+    def __getitem__(self, user_id: int) -> WrestlingCardCollection:
 
         ret = next((c for c in self._collections if c._user.id == int(user_id)), None)
 
         if ret is None:
-            ret = CardCollection.new(self, user_id)
+            ret = WrestlingCardCollection.new(self, user_id)
             self._collections.append(ret)
 
         return ret
@@ -79,6 +84,12 @@ class CollectionManager:
 
 ################################################################################
     @property
+    def all_collections(self) -> List[WrestlingCardCollection]:
+
+        return self._collections
+
+################################################################################
+    @property
     def current_trades(self) -> List[Trade]:
 
         return self._trades
@@ -87,6 +98,11 @@ class CollectionManager:
     async def open_booster(self, interaction: Interaction, season: Season) -> None:
 
         await interaction.response.defer(ephemeral=True, invisible=False)
+
+        coll = self[interaction.user.id]
+        if not coll.is_eligible_for_pull():
+            await interaction.respond("You have no more pulls left for this period.", ephemeral=True)
+            return
 
         qty = 3
         match season:
@@ -258,6 +274,17 @@ class CollectionManager:
             f"`{card_str}`\n",
             ephemeral=True
         )
+################################################################################
+    async def rarity_menu(self, interaction: Interaction) -> None:
+
+        await self._booster_config.menu(interaction)
+
+################################################################################
+    def check_cooldowns(self):
+
+        for coll in self._collections:
+            if coll.cooldown_dt is not None and coll.cooldown_dt <= datetime.now():
+                coll.reset_cooldown()
 
 ################################################################################
 

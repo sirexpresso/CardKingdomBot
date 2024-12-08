@@ -528,10 +528,10 @@ class CardCollection:
     def is_eligible_for_pull(self) -> bool:
 
         if self._pulls == 0:
-            return False
-
-        if self._cooldown is not None and self._cooldown < datetime.now():
-            return False
+            if self._cooldown is not None and self._cooldown <= datetime.now():
+                self.reset_cooldown()
+            else:
+                return False
 
         return True
 

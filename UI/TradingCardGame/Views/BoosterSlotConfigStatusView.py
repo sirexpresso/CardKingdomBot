@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 
@@ -8,6 +8,7 @@ from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
     from Classes import BoosterSlotConfig
+    from Classes.Wrestling import WrestlingBoosterSlotConfig
 ################################################################################
 
 __all__ = ("BoosterSlotConfigStatusView",)
@@ -15,7 +16,7 @@ __all__ = ("BoosterSlotConfigStatusView",)
 ################################################################################
 class BoosterSlotConfigStatusView(FroggeView):
 
-    def __init__(self, owner: User, cfg: BoosterSlotConfig):
+    def __init__(self, owner: User, cfg: Union[BoosterSlotConfig,WrestlingBoosterSlotConfig]):
         
         super().__init__(owner, cfg)
         

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Dict, Type
 
 from . import Models
-from ..Wrestling import WrestlingManager
+from ..Wrestling import WrestlingManager, WrestlingTradingCard
 
 if TYPE_CHECKING:
     from Classes import *
@@ -80,7 +80,7 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    def wrestling_trading_card(self, card: TradingCard) -> None:
+    def wrestling_trading_card(self, card: WrestlingTradingCard) -> None:
 
         self._update_record(
             model_class=Models.WrestlingTradingCardModel,

@@ -1,22 +1,22 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
+from discord.ext.commands import Cooldown
 
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
-    from Classes.Wrestling import WrestlingManager
+    from Classes import BlitzballManager, WrestlingManager
 ################################################################################
 
-__all__ = ("WrestlingManagerMenuView",)
+__all__ = ("TCGManagerMenuView",)
 
 ################################################################################
+class TCGManagerMenuView(FroggeView):
 
-class WrestlingManagerMenuView(FroggeView):
-
-    def __init__(self, owner: User, mgr: WrestlingManager):
+    def __init__(self, owner: User, mgr: Union[BlitzballManager, WrestlingManager]):
         
         super().__init__(owner, mgr)
         
@@ -27,7 +27,9 @@ class WrestlingManagerMenuView(FroggeView):
             AddCardsToUsersButton(),
             RemoveCardsFromUsersButton(),
             SetLogChannelButton(),
-            SetPrizeCardsButton(),
+            SetLimitedCardsButton(),
+            RarityManagerButton(),
+            CooldownResetButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -130,19 +132,51 @@ class SetLogChannelButton(FroggeButton):
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################
-class SetPrizeCardsButton(FroggeButton):
+class SetLimitedCardsButton(FroggeButton):
 
     def __init__(self):
 
         super().__init__(
             style=ButtonStyle.primary,
-            label="Set Seasonal Prizes",
+            label="Set Limited Cards",
             disabled=False,
             row=0
         )
 
     async def callback(self, interaction: Interaction):
-        await self.view.ctx.prize_card_menu(interaction)
+        await self.view.ctx.limited_cards_menu(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class RarityManagerButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Set Booster Rarity",
+            disabled=False,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.rarity_config_menu(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class CooldownResetButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Reset Global Cooldown",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.cooldown_menu(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################

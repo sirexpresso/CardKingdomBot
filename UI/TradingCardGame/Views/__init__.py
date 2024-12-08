@@ -1,6 +1,5 @@
 from .CardManagerMenuView import CardManagerMenuView
-from .BlitzballManagerMenuView import BlitzballManagerMenuView
-from .WrestlingManagerMenuView import WrestlingManagerMenuView
+from .TCGManagerMenuView import TCGManagerMenuView
 from .TradingCardStatusView import TradingCardStatusView
 from .BoosterPackOpenView import BoosterPackOpenView
 from .BoosterConfigurationMenuView import BoosterConfigurationMenuView

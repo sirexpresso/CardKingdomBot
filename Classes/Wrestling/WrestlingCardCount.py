@@ -5,13 +5,13 @@ from typing import TYPE_CHECKING, Any, Dict
 from Classes.Wrestling import WrestlingCardCollection
 
 if TYPE_CHECKING:
-    from Classes import Card, TradingCard, CWTBot
+    from Classes import WrestlingTradingCard, CWTBot
 ################################################################################
 
-__all__ = ("CardCount", )
+__all__ = ("WrestlingCardCount", )
 
 ################################################################################
-class CardCount:
+class WrestlingCardCount:
 
     __slots__ = (
         "_id",
@@ -21,17 +21,17 @@ class CardCount:
     )
 
 ################################################################################
-    def __init__(self, parent: WrestlingCardCollection, _id: int, card: TradingCard, qty: int = 1) -> None:
+    def __init__(self, parent: WrestlingCardCollection, _id: int, card: WrestlingTradingCard, qty: int = 1) -> None:
 
         self._id: int = _id
         self._parent: WrestlingCardCollection = parent
 
-        self._card: TradingCard = card
+        self._card: WrestlingTradingCard = card
         self._qty: int = qty
 
 ################################################################################
     @classmethod
-    def new(cls, parent: WrestlingCardCollection, card: TradingCard, qty: int = 1) -> CardCount:
+    def new(cls, parent: WrestlingCardCollection, card: WrestlingTradingCard, qty: int = 1) -> CardCount:
 
         new_data = parent.bot.db.insert.wrestling_card_count(parent.id, card.id, qty)
         return cls(parent, new_data.id, card, qty)
@@ -66,7 +66,7 @@ class CardCount:
 
 ################################################################################
     @property
-    def card(self) -> TradingCard:
+    def card(self) -> WrestlingTradingCard:
 
         return self._card
 

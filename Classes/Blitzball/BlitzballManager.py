@@ -97,6 +97,7 @@ class BlitzballManager:
 
         return self._cards_mgr
 
+################################################################################
     @property
     def collection_manager(self) -> CollectionManager:
 
@@ -155,7 +156,7 @@ class BlitzballManager:
     async def menu(self, interaction: Interaction) -> None:
 
         embed = await self.status()
-        view = BlitzballManagerMenuView(interaction.user, self)
+        view = TCGManagerMenuView(interaction.user, self)
 
         await interaction.respond(embed=embed, view=view, ephemeral=True)
         await view.wait()
@@ -243,8 +244,8 @@ class BlitzballManager:
                 canvas.paste(card_image, position, card_image)
             except ValueError:
                 pass
-
-        filepath = f"CardsImage-{datetime.now().isoformat().replace(':', '_')}.png"
+        date_str = datetime.now().isoformat().replace(":", "_")
+        filepath = f"CardsImage-{date_str}.png"
         canvas.save(filepath)
 
         file = File(filepath)
@@ -443,3 +444,4 @@ class BlitzballManager:
         await self._limited_mgr.enter_password(interaction, pw)
 
 ################################################################################
+

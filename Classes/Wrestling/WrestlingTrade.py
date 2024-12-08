@@ -11,7 +11,8 @@ from UI.Common import BasicTextModal, InstructionsInfo, ConfirmCancelView
 from Utilities import Utilities as U
 
 if TYPE_CHECKING:
-    from Classes import CollectionManager, GuildData
+    from Classes import GuildData
+    from Classes.Wrestling import WrestlingCollectionManager
 ################################################################################
 
 __all__ = ("Trade", )
@@ -29,10 +30,10 @@ class Trade:
     )
 
 ################################################################################
-    def __init__(self, mgr: CollectionManager, user_id: int, target_id: int, offer: List[int]) -> None:
+    def __init__(self, mgr: WrestlingCollectionManager, user_id: int, target_id: int, offer: List[int]) -> None:
 
         self._id: str = uuid4().hex
-        self._mgr: CollectionManager = mgr
+        self._mgr: WrestlingCollectionManager = mgr
 
         self._user: LazyUser = LazyUser(self, user_id)
         self._target: LazyUser = LazyUser(self, target_id)

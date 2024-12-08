@@ -12,19 +12,19 @@ from Classes.Enums import CardRarity, Season
 from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView
 from UI.TradingCardGame import InitiateTradeView
 from Utilities import Utilities as U
-from .WrestlingCardCount import CardCount
+from .WrestlingCardCount import WrestlingCardCount
 
 if TYPE_CHECKING:
-    from Classes.Wrestling import CollectionManager, WrestlingTradingCard, Trade
+    from Classes.Wrestling import WrestlingCollectionManager, WrestlingTradingCard, Trade
     from Classes import CWTBot, GuildData
 ################################################################################
 
-__all__ = ("CardCollection", )
+__all__ = ("WrestlingCardCollection", )
 
-CC = TypeVar("CC", bound="CardCollection")
+CC = TypeVar("CC", bound="WrestlingCardCollection")
 
 ################################################################################
-class CardCollection:
+class WrestlingCardCollection:
 
     __slots__ = (
         "_id",
@@ -39,27 +39,27 @@ class CardCollection:
     COOLDOWN_SECONDS = 60 * 60 * 24  # 24 hours
 
 ################################################################################
-    def __init__(self, mgr: CollectionManager, _id: int, **kwargs) -> None:
+    def __init__(self, mgr: WrestlingCollectionManager, _id: int, **kwargs) -> None:
 
         self._id: int = _id
-        self._mgr: CollectionManager = mgr
+        self._mgr: WrestlingCollectionManager = mgr
         self._user: LazyUser = LazyUser(self, kwargs.get("user_id"))
 
-        self._cards: List[CardCount] = kwargs.get("cards", [])
+        self._cards: List[WrestlingCardCount] = kwargs.get("cards", [])
 
         self._pulls: int = kwargs.get("pulls", 0)
         self._cooldown: Optional[datetime] = kwargs.get("cooldown")
 
 ################################################################################
     @classmethod
-    def new(cls: Type[CC], mgr: CollectionManager, user_id: int) -> CC:
+    def new(cls: Type[CC], mgr: WrestlingCollectionManager, user_id: int) -> CC:
 
         new_data = mgr.bot.db.insert.wrestling_card_collection(mgr.guild_id, user_id)
         return cls(mgr, new_data.id, user_id=user_id)
 
 ################################################################################
     @classmethod
-    def load(cls: Type[CC], mgr: CollectionManager, data: Dict[str, Any]) -> CC:
+    def load(cls: Type[CC], mgr: WrestlingCollectionManager, data: Dict[str, Any]) -> CC:
 
         self: CC = cls.__new__(cls)
 
@@ -67,7 +67,7 @@ class CardCollection:
         self._mgr = mgr
         self._user = LazyUser(self, data["user_id"])
 
-        self._cards = [CardCount.load(self, c) for c in data["cards"]]
+        self._cards = [WrestlingCardCount.load(self, c) for c in data["cards"]]
 
         self._pulls = data["pulls"]
         self._cooldown = data["cooldown"]
@@ -75,7 +75,7 @@ class CardCollection:
         return self
 
 ################################################################################
-    def __getitem__(self, card: WrestlingTradingCard) -> Optional[CardCount]:
+    def __getitem__(self, card: WrestlingTradingCard) -> Optional[WrestlingCardCount]:
 
         return next((c for c in self._cards if c.card == card), None)
 
@@ -126,7 +126,7 @@ class CardCollection:
     @remaining_pulls.setter
     def remaining_pulls(self, value: int) -> None:
 
-        self._pulls = max(0, value)
+        self._pulls = value
         self.update()
 
 ################################################################################
@@ -141,43 +141,35 @@ class CardCollection:
         self._cooldown = value
         self.update()
 
-    @property
-    def cooldown_reset(self) -> Optional[datetime]:
-
-        if self._cooldown is None:
-            return None
-
-        return self._cooldown + timedelta(seconds=self.COOLDOWN_SECONDS)
-
 ################################################################################
     @property
-    def all_cards(self) -> List[CardCount]:
+    def all_cards(self) -> List[WrestlingCardCount]:
 
         self._cards.sort(key=lambda c: c.card.index)
         return self._cards
 
     @property
-    def common_cards(self) -> List[CardCount]:
+    def common_cards(self) -> List[WrestlingCardCount]:
 
         return [c for c in self._cards if c.card.rarity == CardRarity.Common]
 
     @property
-    def rare_cards(self) -> List[CardCount]:
+    def rare_cards(self) -> List[WrestlingCardCount]:
 
         return [c for c in self._cards if c.card.rarity == CardRarity.Rare]
 
     @property
-    def very_rare_cards(self) -> List[CardCount]:
+    def very_rare_cards(self) -> List[WrestlingCardCount]:
 
         return [c for c in self._cards if c.card.rarity == CardRarity.Very_Rare]
 
     @property
-    def mythic_cards(self) -> List[CardCount]:
+    def mythic_cards(self) -> List[WrestlingCardCount]:
 
         return [c for c in self._cards if c.card.rarity == CardRarity.Mythic]
 
     @property
-    def limited_cards(self) -> List[CardCount]:
+    def limited_cards(self) -> List[WrestlingCardCount]:
 
         return [c for c in self._cards if c.card.rarity == CardRarity.Limited]
 
@@ -201,7 +193,7 @@ class CardCollection:
 
         return {
             "pulls": self._pulls,
-            "cooldown": self._cooldown,
+            "cooldown": self._cooldown.isoformat() if self._cooldown is not None else None,
         }
 
 ################################################################################
@@ -219,7 +211,7 @@ class CardCollection:
 
         cooldown_str = (
             "__**Cooldown Reset**__\n"
-            f"{U.format_dt(self.cooldown_reset)}\n"
+            f"{U.format_dt(self.cooldown_dt)}\n"
         ) if self.cooldown_dt is not None else ""
 
         return U.make_embed(
@@ -314,7 +306,7 @@ class CardCollection:
         if count is not None:
             count.qty += 1
         else:
-            count = CardCount.new(self, card)
+            count = WrestlingCardCount.new(self, card)
             self._cards.append(count)
 
 ################################################################################
@@ -358,7 +350,7 @@ class CardCollection:
                     ),
                     solution="NICE TRY! 😈"
                 )
-            )
+                , ephemeral=True)
             return
 
         # Make sure that all cards are in the user's collection
@@ -391,7 +383,7 @@ class CardCollection:
             title="__Trade Cards__",
             description=(
                 "Please mention the user you want to trade with.\n\n"
-    
+
                 "Here are the cards you want to trade:\n"
                 f"{card_str}"
             ),
@@ -400,11 +392,11 @@ class CardCollection:
         if user is None:
             return
 
-        await self._dm_trade_confirm(interaction, user)
+        await self._dm_trade_confirm(interaction, user, p1_count_list)
         self._mgr.create_trade(interaction.user, user, card_ids)
         print("Trade initiated.")
 
-################################################################################
+    ################################################################################
     async def complete_trade(self, interaction: Interaction) -> None:
 
         assert self.current_trades, "No trades to complete."
@@ -443,23 +435,29 @@ class CardCollection:
         return next((t for t in self.current_trades if t.id == trade_id), None)
 
 ################################################################################
-    def _trade_card_str(self) -> str:
+    @staticmethod
+    def _trade_card_str(card_list: List[WrestlingCardCount]) -> str:
 
-        return "\n".join(f"- {c.card.index:03d}. {c.card.name} *(x{c.qty})*" for c in self._cards)
+        return "\n".join(f"- {c.card.index:03d}. {c.card.name}" for c in card_list)
 
 ################################################################################
-    async def _dm_trade_confirm(self, interaction: Interaction, user: User) -> None:
+    async def _dm_trade_confirm(self, interaction: Interaction, user: User, card_list: List[WrestlingCardCount]) -> None:
 
         prompt = U.make_embed(
             title="__Trade Request__",
             description=(
-                f"{(await self.user).mention} has requested to trade the following cards with you:\n\n"
-                
-                f"{self._trade_card_str()}\n\n"
-                
-                f"{interaction.channel.mention}"
-                
-                f"Please click the link above to complete the trade by going into your collection and accepting it."
+                f"**{(await self.user).mention} has requested to trade the following cards with you:**\n\n"
+
+                f"{self._trade_card_str(card_list)}\n\n"
+
+                f"To Complete the Trade Follow the Instructions below\n\n"
+
+                f"Click on the link below and enter your Collection\n\n"
+
+                f"{interaction.channel.mention}\n\n"
+
+                f"Once in your collection A new button should be visible to 'Accept Trade'. Click on this and follow the Prompts.\n\n"
+
             ),
         )
 
@@ -528,4 +526,30 @@ class CardCollection:
         await interaction.respond(embed=embed, ephemeral=True)
 
 ################################################################################
+    def is_eligible_for_pull(self) -> bool:
 
+        if self._pulls == 0:
+            if self._cooldown is not None and self._cooldown <= datetime.now():
+                self.reset_cooldown()
+            else:
+                return False
+
+        return True
+
+################################################################################
+    def handle_pull(self) -> None:
+
+        self._pulls -= 1
+        if self._cooldown is None:
+            self._cooldown = datetime.now() + timedelta(seconds=self.COOLDOWN_SECONDS)
+        self.update()
+
+################################################################################
+    def reset_cooldown(self) -> None:
+
+        print(f"{self._user.id} cooldown reset")
+        self._cooldown = None
+        self._pulls = self.PULLS_PER_PERIOD
+        self.update()
+
+################################################################################

@@ -11,6 +11,8 @@ __all__ = (
     "CardCountSchema",
     "WrestlingLimitedManagerSchema",
     "WrestlingPrizeCardSchema",
+    "WrestlingBoosterSlotConfigSchema",
+    "WrestlingRarityWeightSchema",
 )
 
 ################################################################################
@@ -19,6 +21,26 @@ class CardCountSchema(BaseModel):
     id: int
     card_id: int
     quantity: int
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class WrestlingRarityWeightSchema(BaseModel):
+
+    id: int
+    rarity: int
+    weight: int
+
+    class Config:
+        from_attributes = True
+
+################################################################################
+class WrestlingBoosterSlotConfigSchema(BaseModel):
+
+    id: int
+    order: int
+    weights: List[WrestlingRarityWeightSchema]
 
     class Config:
         from_attributes = True
@@ -76,6 +98,7 @@ class WrestlingManagerSchema(BaseModel):
     collections: List[CardCollectionSchema]
     log_channel_id: Optional[int]
     wrestling_limited_manager: WrestlingLimitedManagerSchema
+    booster_slots: List[WrestlingBoosterSlotConfigSchema]
 
     class Config:
         from_attributes = True
