@@ -244,3 +244,19 @@ class DatabaseInserter:
         return rarity_weight
 
 ################################################################################
+    def card_password(self, guild_id: int, indexes: List[int], password: str) -> CardPasswordModel:
+
+        db = self._parent._get_db()
+
+        try:
+            card_password = CardPasswordModel(guild_id=guild_id, password=password, indexes=indexes)
+            db.add(card_password)
+            db.commit()
+            db.refresh(card_password)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating Card Password: {str(e)}")
+
+        return card_password
+
+################################################################################

@@ -130,7 +130,7 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    def prize_card(self, pc: PrizeCard) -> None:
+    def prize_card(self, pc: CompletionCard) -> None:
 
         self._update_record(
             model_class=Models.PrizeCardModel,
@@ -140,7 +140,7 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    def wrestling_prize_card(self, pc: PrizeCard) -> None:
+    def wrestling_prize_card(self, pc: CompletionCard) -> None:
 
         self._update_record(
             model_class=Models.WrestlingPrizeCardModel,

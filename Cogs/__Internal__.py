@@ -27,7 +27,7 @@ class Internal(Cog):
         print("CWT Bot Online!")
 
 ################################################################################
-    @tasks.loop(time=time(hour=3, minute=0, second=0))  # 7:00 AM EST
+    @tasks.loop(time=time(hour=11, minute=0, second=0))  # 7:00 AM EST
     # @tasks.loop(count=1)
     async def check_collection_cooldowns(self) -> None:
 

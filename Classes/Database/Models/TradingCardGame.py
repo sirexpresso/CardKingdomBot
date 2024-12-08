@@ -22,7 +22,21 @@ __all__ = (
     "PrizeCardModel",
     "BoosterSlotConfigModel",
     "RarityWeightModel",
+    "CardPasswordModel",
 )
+
+################################################################################
+class CardPasswordModel(Base):
+
+    __tablename__ = "card_passwords"
+
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("tcg_managers.guild_id", name="card_passwords_tcg_managers_fkey", ondelete="CASCADE"), nullable=False)
+    indexes = Column(ARRAY(Integer), nullable=False, server_default="{}")
+    password = Column(String, nullable=False)
+
+    # Relationships
+    manager = relationship("TCGManagerModel", back_populates="passwords", passive_deletes=True)
 
 ################################################################################
 class BoosterSlotConfigModel(Base):
@@ -124,5 +138,6 @@ class TCGManagerModel(Base):
     collections = relationship("CardCollectionModel", back_populates="manager", passive_deletes=True)
     prize_cards = relationship("PrizeCardModel", back_populates="manager", passive_deletes=True)
     booster_slots = relationship("BoosterSlotConfigModel", back_populates="manager", passive_deletes=True)
+    passwords = relationship("CardPasswordModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

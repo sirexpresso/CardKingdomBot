@@ -7,5 +7,5 @@ from .BoosterSlotConfigStatusView import BoosterSlotConfigStatusView
 from .CooldownMenuView import CooldownMenuView
 from .InitiateTradeView import InitiateTradeView
 from .PrizeCardStatusView import PrizeCardStatusView
-from .PrizeCardMenuView import PrizeCardMenuView
+from .LimitedCardsMenuView import LimitedCardsMenuView
 ################################################################################

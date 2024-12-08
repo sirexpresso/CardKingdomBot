@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 
-from Assets import BotEmojis
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton
 
 if TYPE_CHECKING:
@@ -12,26 +11,28 @@ if TYPE_CHECKING:
     from Classes.Wrestling.WrestlingLimitedManager import WrestlingLimitedManager
 ################################################################################
 
-__all__ = ("PrizeCardMenuView",)
+__all__ = ("LimitedCardsMenuView",)
 
 ################################################################################
-class PrizeCardMenuView(FroggeView):
+class LimitedCardsMenuView(FroggeView):
 
     def __init__(self, owner: User, mgr: Union[LimitedManager, WrestlingLimitedManager]):
         
         super().__init__(owner, mgr)
         
         button_list = [
-            AddCardButton(),
-            ModifyCardButton(),
-            RemoveCardButton(),
+            AddPrizeCardButton(),
+            ModifyPrizeCardButton(),
+            RemovePrizeCardButton(),
+            AddPasswordButton(),
+            RemovePasswordButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
             self.add_item(btn)
         
 ################################################################################
-class AddCardButton(FroggeButton):
+class AddPrizeCardButton(FroggeButton):
     
     def __init__(self):
         
@@ -47,7 +48,7 @@ class AddCardButton(FroggeButton):
         await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
         
 ################################################################################
-class ModifyCardButton(FroggeButton):
+class ModifyPrizeCardButton(FroggeButton):
     
     def __init__(self):
         
@@ -63,7 +64,7 @@ class ModifyCardButton(FroggeButton):
         await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
         
 ################################################################################
-class RemoveCardButton(FroggeButton):
+class RemovePrizeCardButton(FroggeButton):
     
     def __init__(self):
         
@@ -78,4 +79,36 @@ class RemoveCardButton(FroggeButton):
         await self.view.ctx.remove_card(interaction)
         await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
         
+################################################################################
+class AddPasswordButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.success,
+            label="Add Password Card",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.add_password(interaction)
+        await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
+
+################################################################################
+class RemovePasswordButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.danger,
+            label="Remove Password Card",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.remove_password(interaction)
+        await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
+
 ################################################################################

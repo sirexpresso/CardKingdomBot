@@ -27,7 +27,7 @@ class TCGManagerMenuView(FroggeView):
             AddCardsToUsersButton(),
             RemoveCardsFromUsersButton(),
             SetLogChannelButton(),
-            SetPrizeCardsButton(),
+            SetLimitedCardsButton(),
             RarityManagerButton(),
             CooldownResetButton(),
             CloseMessageButton()
@@ -132,19 +132,19 @@ class SetLogChannelButton(FroggeButton):
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################
-class SetPrizeCardsButton(FroggeButton):
+class SetLimitedCardsButton(FroggeButton):
 
     def __init__(self):
 
         super().__init__(
             style=ButtonStyle.primary,
-            label="Set Seasonal Prizes",
+            label="Set Limited Cards",
             disabled=False,
             row=0
         )
 
     async def callback(self, interaction: Interaction):
-        await self.view.ctx.prize_card_menu(interaction)
+        await self.view.ctx.limited_cards_menu(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################

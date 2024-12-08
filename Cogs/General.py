@@ -92,6 +92,25 @@ class General(Cog):
         await guild.check_completion_menu(ctx.interaction)
 
 ################################################################################
+    @slash_command(
+        name="password",
+        description="Enter a super secret card password!",
+    )
+    async def enter_password(
+        self,
+        ctx: ApplicationContext,
+        pw: Option(
+            SlashCommandOptionType.string,
+            name="password",
+            description="The password to redeem.",
+            required=True
+        )
+    ) -> None:
+
+        guild = self.bot[ctx.guild_id]
+        await guild.blitzball_manager.enter_password(ctx.interaction, pw)
+
+################################################################################
 def setup(bot: "CWTBot") -> None:
     
     bot.add_cog(General(bot))
