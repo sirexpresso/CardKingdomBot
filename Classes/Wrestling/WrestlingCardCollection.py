@@ -521,7 +521,7 @@ class WrestlingCardCollection:
         card = self._mgr.card_manager.get_card_by_index(card_idx)
         embed = U.make_embed(
             title=f"{card.name} {card.rarity.stars}",
-            description=f"**Quote**: {card.description}\n",
+            description=f"**Quote**:\n {U.split_string(card.description,35)}\n",
             fields=[
                 EmbedField(
                     name="__Card ID__",

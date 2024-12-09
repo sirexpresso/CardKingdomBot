@@ -26,7 +26,6 @@ class CardCollectionMenuView(FroggeView):
         if len(parent.current_trades) > 0:
             self.add_item(CompleteTradeButton())
         self.add_item(DisplayCardButton())
-        self.add_item(CloseMessageButton())
 
 ################################################################################
 class StartTradeButton(FroggeButton):

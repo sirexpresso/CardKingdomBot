@@ -184,7 +184,7 @@ class Trade:
         )
         view = ConfirmCancelView(interaction.user)
 
-        await interaction.respond(embed=prompt, view=view, ephemeral=True)
+        await interaction.respond(embed=prompt, view=view)
         await view.wait()
 
         if not view.complete or view.value is False:
