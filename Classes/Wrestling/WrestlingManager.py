@@ -192,6 +192,10 @@ class WrestlingManager:
         await self._collections.open_booster(interaction, season)
 
 ################################################################################
+    async def rarity_config_menu(self, interaction: Interaction) -> None:
+        await self._collections.rarity_menu(interaction)
+
+################################################################################
     async def card_management_menu(self, interaction: Interaction) -> None:
 
         await self._cards_mgr.menu(interaction)
@@ -251,9 +255,9 @@ class WrestlingManager:
         await self._collections.user_menu(interaction, user)
 
 ################################################################################
-    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+    async def display_card(self, interaction: Interaction) -> None:
 
-        await self._collections.display_card(interaction, card_idx)
+        await self._collections.display_card(interaction)
 
 ################################################################################
     async def bulk_add_cards(self, interaction: Interaction) -> None:
@@ -271,10 +275,10 @@ class WrestlingManager:
         await self._collections.remove_cards_from_user(interaction)
 
 ################################################################################
-    async def prize_card_menu(self, interaction: Interaction) -> None:
+    async def limited_cards_menu(self, interaction: Interaction) -> None:
         await self._wrestling_limited_mgr.prize_card_menu(interaction)
 
-    ################################################################################
+################################################################################
     async def set_log_channel(self, interaction: Interaction) -> None:
 
         prompt = U.make_embed(
@@ -370,10 +374,15 @@ class WrestlingManager:
         _, inter = view.value
         await inter.response.defer(invisible=False, ephemeral=True)
 
-        for collection in self._collections.all_collections:
-            collection.reset_cooldown()
+        self._global_reset()
 
         await inter.respond(f"Cooldown reset complete", ephemeral=True)
+
+################################################################################
+    def _global_reset(self) -> None:
+
+        for collection in self._collections.all_collections:
+            collection.reset_cooldown()
 
 ################################################################################
     async def single_cooldown(self, interaction: Interaction) -> None:

@@ -3,11 +3,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Dict, Type
 
 from . import Models
-from ..Wrestling import WrestlingManager, WrestlingTradingCard
 
 if TYPE_CHECKING:
     from Classes import *
     from Database import Database
+    from ..Wrestling import WrestlingManager, WrestlingTradingCard, WrestlingPrizeCard
 ################################################################################
 
 __all__ = ("DatabaseUpdater",)
@@ -100,7 +100,7 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    def wrestling_card_collection(self, coll: CardCollection) -> None:
+    def wrestling_card_collection(self, coll: WrestlingCardCollection) -> None:
 
         self._update_record(
             model_class=Models.WrestlingCardCollectionModel,
@@ -140,7 +140,7 @@ class DatabaseUpdater:
         )
 
 ################################################################################
-    def wrestling_prize_card(self, pc: CompletionCard) -> None:
+    def wrestling_prize_card(self, pc: WrestlingPrizeCard) -> None:
 
         self._update_record(
             model_class=Models.WrestlingPrizeCardModel,
@@ -160,3 +160,11 @@ class DatabaseUpdater:
         )
 
 ################################################################################
+    def wrestling_rarity_weight(self, rw: RarityWeight) -> None:
+
+        self._update_record(
+            model_class=Models.WrestlingRarityWeightModel,
+            data=rw.to_dict(),
+            error_message=f"WrestlingRarityWeightModel with ID {rw.id} not found",
+            id=rw.id,
+        )

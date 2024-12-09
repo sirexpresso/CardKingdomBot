@@ -116,14 +116,14 @@ class WrestlingCollectionManager:
                 cards = self.card_manager.all_cards
                 qty = 5
 
-        selection = []
-        for _ in range(qty):
-            selection.append(random.choice(cards))
+        selection = [
+            cfg.getrandomcard(cards)
+            for cfg in self._booster_config.card_configs[:qty]
+        ]
         selection.sort(key=lambda c: c.index)
         card_str = "\n".join(f"- {c.index:03d}. {c.name} ({c.rarity.proper_name})" for c in selection)
 
-        coll = self[interaction.user.id]
-        coll.remaining_pulls -= 1
+        coll.handle_pull()
         for card in selection:
             coll.add_card(card)
 
@@ -131,7 +131,7 @@ class WrestlingCollectionManager:
             title="Booster Pack",
             description=(
                 "You have opened a booster pack!\n\n"
-                
+
                 "Here are the cards you have received:\n"
                 f"{card_str}"
             ),
@@ -151,10 +151,10 @@ class WrestlingCollectionManager:
         self._trades.append(Trade(self, user.id, target.id, offer))
 
 ################################################################################
-    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+    async def display_card(self, interaction: Interaction) -> None:
 
         user_data = self[interaction.user.id]
-        await user_data.display_card(interaction, card_idx)
+        await user_data.display_card(interaction)
 
 ################################################################################
     async def bulk_add_cards(self, interaction: Interaction) -> None:

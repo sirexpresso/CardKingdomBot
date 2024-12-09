@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, TYPE_CHECKING
+from typing import List, TYPE_CHECKING, Union
 
 from discord import User, Interaction, ButtonStyle
 from discord.ext.pages import Page
@@ -10,21 +10,22 @@ from Classes.Enums import Season
 from UI.Common import FroggeView, CloseMessageButton, FroggeButton, Frogginator
 
 if TYPE_CHECKING:
-    from Classes import CardCollection
+    from Classes import CardCollection, WrestlingCardCollection
 ################################################################################
 
-__all__ = ("InitiateTradeView",)
+__all__ = ("CardCollectionMenuView",)
 
 ################################################################################
-class InitiateTradeView(FroggeView):
+class CardCollectionMenuView(FroggeView):
 
-    def __init__(self, owner: User, parent: CardCollection):
+    def __init__(self, owner: User, parent: Union[CardCollection, WrestlingCardCollection]):
 
         super().__init__(owner, parent)
 
         self.add_item(StartTradeButton())
         if len(parent.current_trades) > 0:
             self.add_item(CompleteTradeButton())
+        self.add_item(DisplayCardButton())
         self.add_item(CloseMessageButton())
 
 ################################################################################
@@ -56,5 +57,20 @@ class CompleteTradeButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.complete_trade(interaction)
+
+################################################################################
+class DisplayCardButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Display Card",
+            disabled=False,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.display_card(interaction)
 
 ################################################################################

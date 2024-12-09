@@ -27,14 +27,14 @@ class Internal(Cog):
         print("CWT Bot Online!")
 
 ################################################################################
-    @tasks.loop(time=time(hour=11, minute=0, second=0))  # 7:00 AM EST
-    # @tasks.loop(count=1)
+    @tasks.loop(time=time(hour=5, minute=0, second=0))  # 1:00 AM EST
+
     async def check_collection_cooldowns(self) -> None:
 
         for guild in self.bot._guild_mgr.fguilds:
             print(f"Checking collection cooldowns for {guild.parent.name}...")
-            guild.blitzball_manager.check_cooldowns()
-            # guild.wrestling_manager.check_cooldowns()
+            guild.blitzball_manager._global_reset()
+            guild.wrestling_manager._global_reset()
 
 ################################################################################
 def setup(bot: CWTBot) -> None:

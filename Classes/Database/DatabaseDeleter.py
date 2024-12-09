@@ -113,3 +113,21 @@ class DatabaseDeleter:
         )
 
 ################################################################################
+    def wrestling_rarity_weight(self, weight_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.WrestlingRarityWeightModel,
+            identifier=weight_id,
+            error_message=f"WrestlingRarityWeightModel with ID {weight_id} not found",
+        )
+
+################################################################################
+    def wrestling_booster_slot_config(self, slot_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.WrestlingBoosterSlotConfigModel,
+            identifier=slot_id,
+            error_message=f"WrestlingBoosterSlotConfigModel with ID {slot_id} not found",
+        )
+
+################################################################################

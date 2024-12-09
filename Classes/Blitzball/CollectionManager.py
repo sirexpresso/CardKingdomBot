@@ -148,10 +148,10 @@ class CollectionManager:
         self._trades.append(Trade(self, user.id, target.id, offer))
 
 ################################################################################
-    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+    async def display_card(self, interaction: Interaction) -> None:
 
         user_data = self[interaction.user.id]
-        await user_data.display_card(interaction, card_idx)
+        await user_data.display_card(interaction)
 
 ################################################################################
     async def bulk_add_cards(self, interaction: Interaction) -> None:
@@ -285,3 +285,11 @@ class CollectionManager:
                 coll.reset_cooldown()
 
 ################################################################################
+    def display(self) -> Dict[str, Any]:
+
+        return {
+            "collections": [c.display() for c in self._collections],
+            "trades": [t.display() for t in self._trades],
+            "booster_config": self._booster_config.display()
+        }
+

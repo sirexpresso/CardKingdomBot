@@ -228,12 +228,51 @@ class DatabaseInserter:
         return slot_config
 
 ################################################################################
+    def wrestling_booster_slot_config(self, guild_id: int) -> WrestlingBoosterSlotConfigModel:
+
+        db = self._parent._get_db()
+
+        try:
+            query = db.query(WrestlingBoosterSlotConfigModel).filter_by(guild_id=guild_id)
+            results = query.all()
+            results.sort(key=lambda x: x.order)
+
+            current_indices = [field.order for field in results]
+            next_idx = next((i for i, order in enumerate(current_indices) if i != order), len(current_indices))
+
+            slot_config = WrestlingBoosterSlotConfigModel(guild_id=guild_id, order=next_idx)
+            db.add(slot_config)
+            db.commit()
+            db.refresh(slot_config)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating Booster Slot: {str(e)}")
+
+        return slot_config
+
+################################################################################
     def rarity_weight(self, slot_id: int, rarity: int) -> RarityWeightModel:
 
         db = self._parent._get_db()
 
         try:
             rarity_weight = RarityWeightModel(slot_id=slot_id, rarity=rarity)
+            db.add(rarity_weight)
+            db.commit()
+            db.refresh(rarity_weight)
+        except Exception as e:
+            db.rollback()
+            raise ValueError(f"Error creating Rarity Weight: {str(e)}")
+
+        return rarity_weight
+
+################################################################################
+    def wrestling_rarity_weight(self, slot_id: int, rarity: int) -> WrestlingRarityWeightModel:
+
+        db = self._parent._get_db()
+
+        try:
+            rarity_weight = WrestlingRarityWeightModel(slot_id=slot_id, rarity=rarity)
             db.add(rarity_weight)
             db.commit()
             db.refresh(rarity_weight)

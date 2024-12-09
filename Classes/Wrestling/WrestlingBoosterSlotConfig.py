@@ -43,7 +43,7 @@ class WrestlingBoosterSlotConfig:
     @classmethod
     def new(cls: Type[BSC], parent: WrestlingBoosterConfiguration) -> BSC:
 
-        new_data = parent.bot.db.insert.booster_slot_config(parent.guild_id)
+        new_data = parent.bot.db.insert.wrestling_booster_slot_config(parent.guild_id)
         return cls(parent, new_data.id, order=new_data.order)
 
 ################################################################################
@@ -213,7 +213,7 @@ class WrestlingBoosterSlotConfig:
 ################################################################################
     def delete(self):
 
-        self.bot.db.delete.booster_slot_configs(self.id)
+        self.bot.db.delete.wrestling_booster_slot_config(self.id)
         self._parent._configs.remove(self)
 
 ################################################################################
