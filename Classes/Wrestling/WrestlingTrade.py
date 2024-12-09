@@ -164,9 +164,15 @@ class Trade:
         offer_cards = [self._mgr.card_manager.get_card_by_index(idx) for idx in self.offer]
         offer_str = "\n".join(f"- {c.index:03d}. {c.name}" for c in offer_cards)
         card_str = "\n".join(f"- {c.card.index:03d}. {c.card.name}" for c in count_list)
+        user = await self.user
+        target = await self.target
         prompt = U.make_embed(
+            author_text=target.display_name,
+            author_icon=target.display_avatar.url,
             title="__Trade Cards__",
             description=(
+                f"{user.display_name} has asked you to confirm a trade.\n\n"
+
                 "Please confirm the following trade.\n\n"
 
                 "Here are the cards you want to trade:\n"
@@ -206,9 +212,9 @@ class Trade:
                 "The trade has been completed successfully.\n\n"
 
                 f"{(await self.user).display_name} has traded the following cards:\n"
-                f"{offer_str}"
+                f"{offer_str}\n\n"
                 
-                f"To/n"
+                f"**To** \n\n"
                 
                 f"{(await self.target).display_name} for these cards:\n"
                 f"{card_str}\n\n"
