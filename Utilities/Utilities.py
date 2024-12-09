@@ -740,3 +740,29 @@ class Utilities:
         return column_strs
 
 ################################################################################
+    @staticmethod
+    def split_string(text: str, max_length: int) -> str:
+
+        if max_length <= 0:
+            raise ValueError("max_length must be greater than 0")
+
+        words = text.split()  # Split the text into words
+        lines = []
+        current_line = []
+
+        for word in words:
+            # Check if adding the word exceeds the max_length
+            if sum(len(w) for w in current_line) + len(current_line) + len(word) <= max_length:
+                current_line.append(word)
+            else:
+                # Add the current line to the list of lines and start a new one
+                lines.append(" ".join(current_line))
+                current_line = [word]
+
+        # Add the last line if there are remaining words
+        if current_line:
+            lines.append(" ".join(current_line))
+
+        return "\n".join(lines)
+
+################################################################################
