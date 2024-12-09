@@ -205,10 +205,13 @@ class Trade:
                 "The trade has been completed successfully.\n\n"
 
                 f"{(await self.user).display_name} has traded the following cards:\n"
-                f"{card_str}\n\n"
-                
-                f"To {(await self.target).display_name} for these cards:\n"
                 f"{offer_str}"
+
+                f"To/n"
+
+                f"{(await self.target).display_name} for these cards:\n"
+                f"{card_str}\n\n"
+
             )
         )
         await interaction.respond(embed=confirm)

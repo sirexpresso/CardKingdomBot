@@ -231,7 +231,8 @@ class WrestlingManager:
             except ValueError:
                 pass
 
-        filepath = f"TestFile.png"
+        date_str = datetime.now().isoformat().replace(":", "_")
+        filepath = f"CardsImage-{date_str}.png"
         canvas.save(filepath)
 
         file = File(filepath)
