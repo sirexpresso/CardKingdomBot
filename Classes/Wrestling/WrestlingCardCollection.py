@@ -9,8 +9,8 @@ from discord.ext.pages import Page
 from Assets import BotImages
 from Classes.Core.LazyLoadable import LazyUser
 from Classes.Enums import CardRarity, Season
-from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView
-from UI.TradingCardGame import InitiateTradeView
+from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView, BasicNumberModal
+from UI.TradingCardGame import CardCollectionMenuView
 from Utilities import Utilities as U
 from .WrestlingCardCount import WrestlingCardCount
 
@@ -294,10 +294,10 @@ class WrestlingCardCollection:
     async def menu(self, interaction: Interaction) -> None:
 
         pages = [await self.status()] + await self._get_status_pages()
-        view = InitiateTradeView(interaction.user, self)
+        view = CardCollectionMenuView(interaction.user, self)
 
         frogginator = Frogginator(pages, self, custom_view=view)
-        await frogginator.respond(interaction)
+        await frogginator.respond(interaction, ephemeral=True)
 
 ################################################################################
     def add_card(self, card: WrestlingTradingCard) -> None:
@@ -498,16 +498,30 @@ class WrestlingCardCollection:
         self.add_card(card)
 
 ################################################################################
-    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+    async def display_card(self, interaction: Interaction) -> None:
+
+        modal = BasicNumberModal(
+            title="Enter Card ID",
+            attribute="Card ID",
+            example="eg. '069'",
+            max_length=4,
+        )
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        card_idx = modal.value
 
         if card_idx not in self.owned_indexes:
-            await interaction.respond("Card not owned :(")
+            await interaction.respond("Card not owned :(", ephemeral=True)
             return
 
         card = self._mgr.card_manager.get_card_by_index(card_idx)
         embed = U.make_embed(
             title=f"{card.name} {card.rarity.stars}",
-            description=f"**Description**: {card.description}\n",
+            description=f"**Quote**: {card.description}\n",
             fields=[
                 EmbedField(
                     name="__Card ID__",
@@ -528,7 +542,7 @@ class WrestlingCardCollection:
 ################################################################################
     def is_eligible_for_pull(self) -> bool:
 
-        if self._pulls == 0:
+        if self._pulls <= 0:
             if self._cooldown is not None and self._cooldown <= datetime.now():
                 self.reset_cooldown()
             else:
@@ -547,7 +561,6 @@ class WrestlingCardCollection:
 ################################################################################
     def reset_cooldown(self) -> None:
 
-        print(f"{self._user.id} cooldown reset")
         self._cooldown = None
         self._pulls = self.PULLS_PER_PERIOD
         self.update()

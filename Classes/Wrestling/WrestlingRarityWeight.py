@@ -38,7 +38,7 @@ class WrestlingRarityWeight:
     @classmethod
     def new(cls: Type[RW], parent: WrestlingBoosterSlotConfig, rarity: CardRarity) -> RW:
 
-        new_data = parent.bot.db.insert.rarity_weight(parent.id, rarity.value)
+        new_data = parent.bot.db.insert.wrestling_rarity_weight(parent.id, rarity.value)
         return cls(parent, new_data.id, rarity)
 
 ################################################################################
@@ -77,7 +77,7 @@ class WrestlingRarityWeight:
 ################################################################################
     def update(self) -> None:
 
-        self.bot.db.update.rarity_weight(self)
+        self.bot.db.update.wrestling_rarity_weight(self)
 
 ################################################################################
     def to_dict(self):
@@ -90,7 +90,7 @@ class WrestlingRarityWeight:
 ################################################################################
     def delete(self) -> None:
 
-        self.bot.db.delete.rarity_weight(self.id)
+        self.bot.db.delete.wrestling_rarity_weight(self.id)
         self._parent.weights.remove(self)
 
 ################################################################################

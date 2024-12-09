@@ -63,26 +63,6 @@ class General(Cog):
 
 ################################################################################
     @slash_command(
-        name="display",
-        description="View your Blitzball card collection with pictures!",
-    )
-    async def blitzball_display(
-        self,
-        ctx: ApplicationContext,
-        card_id: Option(
-            SlashCommandOptionType.integer,
-            name="card_id",
-            description="The ID of the card to display.",
-            max_value=9999,
-            required=True
-        )
-    ) -> None:
-
-        guild = self.bot[ctx.guild_id]
-        await guild.blitzball_manager.display_card(ctx.interaction, card_id)
-
-################################################################################
-    @slash_command(
         name="completionist",
         description="Check if you have a complete set of EBL/CRW cards!",
     )

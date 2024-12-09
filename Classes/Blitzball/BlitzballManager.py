@@ -14,7 +14,7 @@ from discord import Embed, Interaction, File, User, TextChannel, SelectOption
 
 from Classes.Core.LazyLoadable import LazyChannel
 from UI.Common import FroggeSelectView, ConfirmCancelView
-from UI.TradingCardGame import BlitzballManagerMenuView, BoosterPackOpenView, CooldownMenuView
+from UI.TradingCardGame import TCGManagerMenuView, BoosterPackOpenView, CooldownMenuView
 from Utilities import Utilities as U
 from .CardManager import CardManager
 from .CollectionManager import CollectionManager
@@ -269,9 +269,9 @@ class BlitzballManager:
         await self._collections.user_menu(interaction, user)
 
 ################################################################################
-    async def display_card(self, interaction: Interaction, card_idx: int) -> None:
+    async def display_card(self, interaction: Interaction) -> None:
 
-        await self._collections.display_card(interaction, card_idx)
+        await self._collections.display_card(interaction)
 
 ################################################################################
     async def bulk_add_cards(self, interaction: Interaction) -> None:
@@ -407,10 +407,15 @@ class BlitzballManager:
         _, inter = view.value
         await inter.response.defer(invisible=False, ephemeral=True)
 
-        for collection in self._collections.all_collections:
-            collection.reset_cooldown()
+        self._global_reset()
 
         await inter.respond(f"Cooldown reset complete", ephemeral=True)
+
+################################################################################
+    def _global_reset(self) -> None:
+
+        for collection in self._collections.all_collections:
+            collection.reset_cooldown()
 
 ################################################################################
     async def single_cooldown(self, interaction: Interaction) -> None:

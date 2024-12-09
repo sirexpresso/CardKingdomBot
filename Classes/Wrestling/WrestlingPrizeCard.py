@@ -40,7 +40,7 @@ class WrestlingPrizeCard:
     @classmethod
     def new(cls: Type[PC], mgr: WrestlingLimitedManager, season: Season) -> PC:
 
-        new_data = mgr.bot.db.insert.prize_card(mgr.guild_id, season.value)
+        new_data = mgr.bot.db.insert.wrestling_prize_card(mgr.guild_id, season.value)
         return cls(mgr, new_data.id, season=season)
 
 ################################################################################
@@ -88,6 +88,12 @@ class WrestlingPrizeCard:
     def update(self) -> None:
 
         self.bot.db.update.wrestling_prize_card(self)
+
+################################################################################
+    def delete(self) -> None:
+
+        self.bot.db.delete.wrestling_prize_cards(self)
+        self._mgr._wrestling_prize_cards.remove(self)
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:
