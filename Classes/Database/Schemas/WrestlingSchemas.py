@@ -13,7 +13,18 @@ __all__ = (
     "WrestlingPrizeCardSchema",
     "WrestlingBoosterSlotConfigSchema",
     "WrestlingRarityWeightSchema",
+    "WrestlingCardPasswordSchema",
 )
+
+################################################################################
+class WrestlingCardPasswordSchema(BaseModel):
+
+    id: int
+    indexes: List[int]
+    password: str
+
+    class Config:
+        from_attributes = True
 
 ################################################################################
 class CardCountSchema(BaseModel):
@@ -59,6 +70,7 @@ class WrestlingPrizeCardSchema(BaseModel):
 class WrestlingLimitedManagerSchema(BaseModel):
 
     wrestling_prize_cards: List[WrestlingPrizeCardSchema]
+    passwords: List[WrestlingCardPasswordSchema]
 
     class Config:
         from_attributes = True

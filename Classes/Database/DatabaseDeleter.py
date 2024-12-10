@@ -103,6 +103,14 @@ class DatabaseDeleter:
         )
 
 ################################################################################
+    def wrestling_prize_card(self, card_id: int) -> None:
+
+        self._delete_record(
+            model_class=Models.WrestlingPrizeCardModel,
+            identifier=card_id,
+            error_message=f"WrestlingPrizeCardModel with ID {card_id} not found",
+        )
+################################################################################
     def card_password(self, password_id: int) -> None:
 
         self._delete_record(

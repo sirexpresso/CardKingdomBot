@@ -22,7 +22,21 @@ __all__ = (
     "WrestlingPrizeCardModel",
     "WrestlingBoosterSlotConfigModel",
     "WrestlingRarityWeightModel",
+    "WrestlingPasswordModel",
 )
+
+################################################################################
+class WrestlingPasswordModel(Base):
+
+        __tablename__ = "wrestling_passwords"
+
+        id = Column(Integer, primary_key=True)
+        guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="passwords_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+        password = Column(String, nullable=False)
+        used = Column(Boolean, nullable=False, server_default="false")
+
+        # Relationships
+        manager = relationship("WrestlingTCGManagerModel", back_populates="passwords", passive_deletes=True)
 
 ################################################################################
 class WrestlingBoosterSlotConfigModel(Base):
@@ -123,5 +137,6 @@ class WrestlingTCGManagerModel(Base):
     collections = relationship("WrestlingCardCollectionModel", back_populates="manager", passive_deletes=True)
     wrestling_prize_cards = relationship("WrestlingPrizeCardModel", back_populates="manager", passive_deletes=True)
     booster_slots = relationship("WrestlingBoosterSlotConfigModel", back_populates="manager", passive_deletes=True)
+    passwords = relationship("WrestlingPasswordModel", back_populates="manager", passive_deletes=True)
 
 ################################################################################

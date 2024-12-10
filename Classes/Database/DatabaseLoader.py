@@ -41,6 +41,7 @@ class DatabaseLoader:
                     selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.wrestling_prize_cards),
                     selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.booster_slots).selectinload(WrestlingBoosterSlotConfigModel.rarity_weights),
                     selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.passwords),
+                    selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.passwords),
                 ).all()
             except Exception as e:
                 print(e)
@@ -93,6 +94,7 @@ class DatabaseLoader:
                                 wrestling_limited_manager=WrestlingLimitedManagerSchema(
                                     wrestling_prize_cards=[WrestlingPrizeCardSchema.model_validate(card)
                                                            for card in guild.wrestling_tcg_manager.wrestling_prize_cards],
+                                    passwords=[WrestlingCardPasswordSchema.model_validate(password) for password in guild.wrestling_tcg_manager.passwords],
                                 ),
                                 booster_slots=[
                                     WrestlingBoosterSlotConfigSchema(

@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Any, Dict
+from typing import TYPE_CHECKING, List, Any, Dict, Optional
 
 from discord import Embed, EmbedField, Interaction
 
-from UI.Common import FroggeSelectView
+from UI.Common import FroggeSelectView, FroggeMultiMenuSelect
 from UI.TradingCardGame import LimitedCardsMenuView, AddPasswordModal
 from .WrestlingPrizeCard import WrestlingPrizeCard
 from Utilities import Utilities as U
 from Classes.Enums import Season
-from .WrestlingCardPassword import CardPassword
+from .WrestlingCardPassword import WrestlingCardPassword
+from ..Errors import MaxItemsReached
+
 
 if TYPE_CHECKING:
     from Classes import CWTBot
@@ -25,7 +27,10 @@ class WrestlingLimitedManager:
         "_mgr",
         "_giveaway_mgr",
         "_prizes",
+        "_passwords",
     )
+
+    MAX_PASSWORDS = 80
 
 ################################################################################
     def __init__(self, mgr: WrestlingManager, **kwargs) -> None:
@@ -34,11 +39,13 @@ class WrestlingLimitedManager:
 
         # self._giveaway_mgr: GiveawayManager = GiveawayManager(self)
         self._prizes: List[WrestlingPrizeCard] = kwargs.get("prizes", [])
+        self._passwords: List[WrestlingCardPassword] = kwargs.get("passwords", [])
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
 
         self._prizes = [WrestlingPrizeCard.load(self, d) for d in data["wrestling_prize_cards"]]
+        self._passwords = [WrestlingCardPassword.load(self, d) for d in data["passwords"]]
 
 ################################################################################
     @property
@@ -164,7 +171,7 @@ class WrestlingLimitedManager:
         await existing[0].menu(interaction)
 
 ################################################################################
-    def _get_password(self, pw_id: int) -> Optional[CardPassword]:
+    def _get_password(self, pw_id: int) -> Optional[WrestlingCardPassword]:
 
         return next((p for p in self._passwords if p.id == int(pw_id)), None)
 
@@ -197,7 +204,7 @@ class WrestlingLimitedManager:
             )
             return
 
-        new_password = CardPassword.new(self, indexes, password)
+        new_password = WrestlingCardPassword.new(self, indexes, password)
         self._passwords.append(new_password)
 
         await interaction.respond("Password Added")

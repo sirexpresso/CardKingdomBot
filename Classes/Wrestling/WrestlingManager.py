@@ -93,6 +93,11 @@ class WrestlingManager:
 
 ################################################################################
     @property
+    def collection_manager(self) -> WrestlingCollectionManager:
+        return self._collections
+
+################################################################################
+    @property
     def match_days(self) -> List[Weekday]:
         self._match_days.sort(key=lambda d: d.value)
         return self._match_days

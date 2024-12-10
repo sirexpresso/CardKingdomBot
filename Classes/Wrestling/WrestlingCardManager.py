@@ -1,16 +1,14 @@
 from __future__ import annotations
 
-
 from typing import TYPE_CHECKING, List, Any, Dict, Optional
 
-from discord import Embed, EmbedField, Interaction, SelectOption, File
+from discord import Embed, EmbedField, Interaction
 
-from . import WrestlingManager
-from .WrestlingTradingCard import WrestlingTradingCard
+from Classes.Enums import Season
 from UI.Common import FroggeSelectView, FroggeMultiMenuSelect, BasicTextModal, InstructionsInfo, BasicNumberModal
 from UI.TradingCardGame import CardManagerMenuView
 from Utilities import Utilities as U
-from Classes.Enums import Season, Team
+from .WrestlingTradingCard import WrestlingTradingCard
 from ..Enums.Faction import Faction
 
 if TYPE_CHECKING:
