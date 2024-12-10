@@ -43,7 +43,7 @@ class BoosterSlotConfig:
     def new(cls: Type[BSC], parent: BoosterConfiguration) -> BSC:
 
         new_data = parent.bot.db.insert.booster_slot_config(parent.guild_id)
-        return cls(parent, new_data.id, order=new_data.order)
+        return cls(parent, new_data[0], order=new_data[1])
 
 ################################################################################
     @classmethod

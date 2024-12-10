@@ -39,7 +39,7 @@ class RarityWeight:
     def new(cls: Type[RW], parent: BoosterSlotConfig, rarity: CardRarity) -> RW:
 
         new_data = parent.bot.db.insert.rarity_weight(parent.id, rarity.value)
-        return cls(parent, new_data.id, rarity)
+        return cls(parent, new_data[0], rarity)
 
 ################################################################################
     def __eq__(self, other: RarityWeight) -> bool:

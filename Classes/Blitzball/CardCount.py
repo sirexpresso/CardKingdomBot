@@ -32,7 +32,7 @@ class CardCount:
     def new(cls, parent: CardCollection, card: TradingCard, qty: int = 1) -> CardCount:
 
         new_data = parent.bot.db.insert.card_count(parent.id, card.id, qty)
-        return cls(parent, new_data.id, card, qty)
+        return cls(parent, new_data[0], card, qty)
 
 ################################################################################
     @classmethod
