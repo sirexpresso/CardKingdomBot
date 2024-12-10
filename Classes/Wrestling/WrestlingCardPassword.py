@@ -37,8 +37,8 @@ class WrestlingCardPassword:
     @classmethod
     def new(cls: Type[PC], mgr: WrestlingLimitedManager, indexes: List[int], pw: str) -> PC:
 
-        new_data = mgr.bot.db.insert.card_password(mgr.guild_id, indexes, pw)
-        return cls(mgr, new_data.id, indexes=indexes, password=pw)
+        new_data = mgr.bot.db.insert.wrestling_card_password(mgr.guild_id, indexes, pw)
+        return cls(mgr, new_data[0], indexes=indexes, password=pw)
 
 ################################################################################
     @classmethod

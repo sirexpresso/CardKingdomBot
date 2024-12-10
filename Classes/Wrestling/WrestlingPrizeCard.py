@@ -41,7 +41,7 @@ class WrestlingPrizeCard:
     def new(cls: Type[PC], mgr: WrestlingLimitedManager, season: Season) -> PC:
 
         new_data = mgr.bot.db.insert.wrestling_prize_card(mgr.guild_id, season.value)
-        return cls(mgr, new_data.id, season=season)
+        return cls(mgr, new_data[0], season=season)
 
 ################################################################################
     @classmethod

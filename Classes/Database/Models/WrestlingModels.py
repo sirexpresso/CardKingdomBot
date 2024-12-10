@@ -28,15 +28,15 @@ __all__ = (
 ################################################################################
 class WrestlingPasswordModel(Base):
 
-        __tablename__ = "wrestling_passwords"
+    __tablename__ = "wrestling_passwords"
 
-        id = Column(Integer, primary_key=True)
-        guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="passwords_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
-        password = Column(String, nullable=False)
-        used = Column(Boolean, nullable=False, server_default="false")
+    id = Column(Integer, primary_key=True)
+    guild_id = Column(BigInteger, ForeignKey("wrestling_managers.guild_id", name="passwords_wrestling_managers_fkey", ondelete="CASCADE"), nullable=False)
+    password = Column(String, nullable=False)
+    indexes = Column(ARRAY(Integer), nullable=False, server_default="{}")
 
-        # Relationships
-        manager = relationship("WrestlingTCGManagerModel", back_populates="passwords", passive_deletes=True)
+    # Relationships
+    manager = relationship("WrestlingTCGManagerModel", back_populates="passwords", passive_deletes=True)
 
 ################################################################################
 class WrestlingBoosterSlotConfigModel(Base):

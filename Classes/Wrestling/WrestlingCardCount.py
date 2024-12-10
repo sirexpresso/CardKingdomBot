@@ -34,7 +34,7 @@ class WrestlingCardCount:
     def new(cls, parent: WrestlingCardCollection, card: WrestlingTradingCard, qty: int = 1) -> CardCount:
 
         new_data = parent.bot.db.insert.wrestling_card_count(parent.id, card.id, qty)
-        return cls(parent, new_data.id, card, qty)
+        return cls(parent, new_data[0], card, qty)
 
 ################################################################################
     @classmethod

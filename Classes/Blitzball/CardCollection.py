@@ -54,7 +54,7 @@ class CardCollection:
     def new(cls: Type[CC], mgr: CollectionManager, user_id: int) -> CC:
 
         new_data = mgr.bot.db.insert.card_collection(mgr.guild_id, user_id)
-        return cls(mgr, new_data.id, user_id=user_id)
+        return cls(mgr, new_data[0], user_id=user_id)
 
 ################################################################################
     @classmethod

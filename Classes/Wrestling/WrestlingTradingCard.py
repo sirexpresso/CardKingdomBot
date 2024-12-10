@@ -60,7 +60,7 @@ class WrestlingTradingCard:
     def new(cls: Type[TC], mgr: WrestlingCardManager, **kwargs) -> TC:
 
         new_data = mgr.bot.db.insert.wrestling_trading_card(mgr.guild_id, **kwargs)
-        return cls(mgr, new_data.id, index=kwargs.pop("index", new_data.index), **kwargs)
+        return cls(mgr, new_data[0], index=kwargs.pop("index", new_data[1]), **kwargs)
 
 ################################################################################
     @classmethod
