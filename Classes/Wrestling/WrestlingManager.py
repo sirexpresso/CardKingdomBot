@@ -144,7 +144,7 @@ class WrestlingManager:
         embed = await self.status()
         view = TCGManagerMenuView(interaction.user, self)
 
-        await interaction.respond(embed=embed, view=view )
+        await interaction.respond(embed=embed, view=view, ephemeral=True)
         await view.wait()
 
 ################################################################################
@@ -366,7 +366,7 @@ class WrestlingManager:
             description="Reset everyone's cooldowns"
         )
         view = ConfirmCancelView(interaction.user, return_interaction=True)
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -398,7 +398,11 @@ class WrestlingManager:
             return
 
         collection = self._collections[user.id]
+
         collection.reset_cooldown()
+
+        await interaction.respond(f"{user.mention}'s cooldown has been reset", ephemeral=True)
+
 
 ################################################################################
 
@@ -409,7 +413,7 @@ class WrestlingManager:
             description="Which Cooldown are you resetting? (Global/User)...",
         )
         view = CooldownMenuView(interaction.user, self)
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
 ################################################################################

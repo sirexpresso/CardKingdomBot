@@ -398,7 +398,7 @@ class BlitzballManager:
             description="Reset everyone's cooldowns"
         )
         view = ConfirmCancelView(interaction.user, return_interaction=True)
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
         if not view.complete or view.value is False:
@@ -440,7 +440,7 @@ class BlitzballManager:
             description="Which Cooldown are you resetting? (Global/User)...",
         )
         view = CooldownMenuView(interaction.user, self)
-        await interaction.respond(embed=prompt, view=view)
+        await interaction.respond(embed=prompt, view=view, ephemeral=True)
         await view.wait()
 
 ################################################################################

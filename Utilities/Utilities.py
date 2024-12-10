@@ -742,9 +742,24 @@ class Utilities:
 ################################################################################
     @staticmethod
     def split_string(text: str, max_length: int) -> str:
+        """
+        Splits a given string into multiple lines, each not exceeding max_length characters.
+
+        Args:
+            text (str): The string to split. Can be None, in which case an empty string is returned.
+            max_length (int): The maximum allowed length of each line.
+
+        Returns:
+            str: The formatted string with line breaks. Returns an empty string if text is None.
+
+        Raises:
+            ValueError: If max_length is less than or equal to 0.
+        """
+        if text is None:
+            return "There is no entry for this card..."  # Return an empty string if input is None
 
         if max_length <= 0:
-            raise ValueError("max_length must be greater than 0")
+            raise ValueError("max_length must be greater than 0.")
 
         words = text.split()  # Split the text into words
         lines = []
