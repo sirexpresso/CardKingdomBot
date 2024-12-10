@@ -344,13 +344,13 @@ class BlitzballManager:
 
         completion_cards = next((p for p in self._limited_mgr.prize_cards if p.season == season), None)
         if completion_cards is None:
-            await interaction.respond(f"there are no completion cards for season {season.proper_name}!")
+            await interaction.respond(f"there are no completion cards for season {season.proper_name}!", ephemeral=True)
             return
 
         cards = [self.card_manager.get_card_by_index(c) for c in completion_cards.indexes]
         for card in cards:
             if card in collection:
-                await interaction.respond("You already have the limited cards. Thanks for being great!")
+                await interaction.respond("You already have the limited cards. Thanks for being great!", ephemeral=True)
                 return
 
         remaining = source.copy()
@@ -361,7 +361,7 @@ class BlitzballManager:
                 remaining.remove(card)
 
         if len(remaining) != 0:
-            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!")
+            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!", ephemeral=True)
             return
 
         for card in cards:

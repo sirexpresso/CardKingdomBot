@@ -19,10 +19,10 @@ from Utilities import Utilities as U
 from .WrestlingCardManager import WrestlingCardManager
 from .WrestlingCollectionManager import WrestlingCollectionManager
 from .WrestlingLimitedManager import WrestlingLimitedManager
-from ..Enums import Weekday, CardRarity
+from ..Enums import Weekday, CardRarity, Season
 
 if TYPE_CHECKING:
-    from Classes import CWTBot, GuildData, Season
+    from Classes import CWTBot, GuildData
     from Classes.Wrestling import WrestlingTradingCard
 ################################################################################
 
@@ -308,7 +308,7 @@ class WrestlingManager:
         prompt = U.make_embed(
             title="which season would you like to check?",
             description="please select the season you would like to check completion for...",
-            image_url=BotImages.CRWCrown
+            image_url=BotImages.CRWCrown,
             )
         view = FroggeSelectView(interaction.user, Options)
 
@@ -330,13 +330,13 @@ class WrestlingManager:
 
         completion_cards = next((p for p in self._wrestling_limited_mgr.wrestling_prize_cards if p.season == season), None)
         if completion_cards is None:
-            await interaction.respond(f"there are no completion cards for season {season.proper_name}!" )
+            await interaction.respond(f"there are no completion cards for season {season.proper_name}!", ephemeral=True)
             return
 
         cards = [self.card_manager.get_card_by_index(c) for c in completion_cards.indexes]
         for card in cards:
             if card in collection:
-                await interaction.respond("You already have the limited cards. Thanks for being great!" )
+                await interaction.respond("You already have the limited cards. Thanks for being great!", ephemeral=True)
                 return
 
         remaining = source.copy()
@@ -347,11 +347,29 @@ class WrestlingManager:
                 remaining.remove(card)
 
         if len(remaining) != 0:
-            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!" )
+            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!", ephemeral=True)
             return
 
         for card in cards:
             collection.add_card(card)
+
+        if len(cards) > 1:
+            card_img = await self.generate_cards_image(cards)
+        else:
+            card_img = cards[0].image
+
+        prompt = U.make_embed(
+            title="Congratulations!",
+            description=f"You have completed the limited cards for season {season.proper_name}!",
+            image_url=card_img,
+            footer_icon=interaction.user.avatar.url,
+            footer_text=interaction.user.display_name
+        )
+        await interaction.respond(embed=prompt, ephemeral=True)
+
+        log_channel = await self.log_channel
+        if log_channel is not None:
+            await log_channel.send(embed=prompt)
 
 ################################################################################
     def check_cooldowns(self) -> None:
