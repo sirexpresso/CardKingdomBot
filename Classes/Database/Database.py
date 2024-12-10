@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Dict, List
 from contextlib import contextmanager
 
@@ -76,9 +77,18 @@ class Database:
         return self._deleter
 
 ################################################################################
+    @contextmanager
     def _get_db(self) -> Session:
 
-        return self._session()
+        db = self._session()
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
 ################################################################################
     def load_all(self) -> List[Dict[str, Any]]:

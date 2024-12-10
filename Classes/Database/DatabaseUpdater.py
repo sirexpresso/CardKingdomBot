@@ -33,21 +33,20 @@ class DatabaseUpdater:
         **identifiers: Any
     ) -> None:
 
-        db = self._parent._get_db()
+        with self._parent._get_db() as db:
+            query = db.query(model_class).filter_by(**identifiers)
+            existing = query.first()
 
-        query = db.query(model_class).filter_by(**identifiers)
-        existing = query.first()
+            if existing is None:
+                raise ValueError(error_message)
 
-        if existing is None:
-            raise ValueError(error_message)
-
-        try:
-            for key, value in data.items():
-                setattr(existing, key, value)
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            raise e
+            try:
+                for key, value in data.items():
+                    setattr(existing, key, value)
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                raise e
 
 ################################################################################
     def tcg_manager(self, mgr: BlitzballManager) -> None:

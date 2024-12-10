@@ -25,20 +25,19 @@ class DatabaseDeleter:
 ################################################################################
     def _delete_record(self, model_class: Type, identifier: Any, error_message: str) -> None:
 
-        db = self._parent._get_db()
+        with self._parent._get_db() as db:
+            query = db.query(model_class).filter(model_class.id == identifier)  # type: ignore
+            existing = query.first()
 
-        query = db.query(model_class).filter(model_class.id == identifier)  # type: ignore
-        existing = query.first()
+            if existing is None:
+                raise ValueError(error_message)
 
-        if existing is None:
-            raise ValueError(error_message)
-
-        try:
-            db.delete(existing)
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            raise e
+            try:
+                db.delete(existing)
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                raise e
 
 ################################################################################
     def trading_card(self, card_id: int) -> None:
