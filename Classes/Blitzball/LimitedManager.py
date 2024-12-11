@@ -231,17 +231,11 @@ class LimitedManager:
         await interaction.respond("Password Removed")
 
 ################################################################################
-    async def enter_password(self, interaction: Interaction, pw: str) -> None:
+    async def enter_password(self, interaction: Interaction, pw: str) -> bool:
 
         password = next((p for p in self._passwords if p.password.lower() == pw.lower()), None)
         if password is None:
-            error = U.make_error(
-                title="Invalid Password",
-                message="The password you entered is invalid.",
-                solution="Please try again. ♥"
-            )
-            await interaction.respond(embed=error, ephemeral=True)
-            return
+            return False
 
         cards = [self._mgr.card_manager.get_card_by_index(i) for i in password.indexes]
         for c in cards:
@@ -252,7 +246,7 @@ class LimitedManager:
                     solution="Please contact an admin for assistance. ♥"
                 )
                 await interaction.respond(embed=error, ephemeral=True)
-                return
+                return True
 
         collection = self._mgr.collection_manager[interaction.user.id]
         remaining = cards.copy()
@@ -268,20 +262,29 @@ class LimitedManager:
                 solution="Please try another password. ♥"
             )
             await interaction.respond(embed=error, ephemeral=True)
-            return
+            return True
 
         for card in remaining:
             collection.add_card(card)
 
-        card_str = "\n".join([f"- {card.index}. {card.name}" for card in cards])
+        if len(cards) > 1:
+            card_img = await self._mgr.generate_cards_image(cards)
+        else:
+            card_img = cards[0].image
+
+        card_str = "\n".join([f"- {card.index}. {card.propername}" for card in cards])
         confirm = U.make_embed(
             title="Password Accepted",
             description=(
                 f"Congratulations! You have received the following card(s):\n\n"
                 
-                f"{card_str}"
-            )
+                f"**{card_str}**\n\n"
+            ),
+            image_url = card_img,
+            footer_icon = interaction.user.avatar.url,
+            footer_text = interaction.user.display_name
         )
         await interaction.respond(embed=confirm, ephemeral=True)
+        return True
 
 ################################################################################

@@ -24,7 +24,7 @@ class General(Cog):
 ################################################################################
     @slash_command(
         name="eblbooster",
-        description="Open a booster pack of 5 cards!",
+        description="Open a booster pack of 3-5 cards from the EBL!",
     )
     async def blitzball_booster(self, ctx: ApplicationContext) -> None:
 
@@ -34,7 +34,7 @@ class General(Cog):
 ################################################################################
     @slash_command(
         name="crwbooster",
-        description="Open a booster pack of 5 cards!",
+        description="Open a booster pack of 3-5 cards from the CRW!",
     )
     async def wrestling_booster(self, ctx: ApplicationContext) -> None:
 
@@ -88,7 +88,7 @@ class General(Cog):
     ) -> None:
 
         guild = self.bot[ctx.guild_id]
-        await guild.blitzball_manager.enter_password(ctx.interaction, pw)
+        await guild.check_password(ctx.interaction, pw)
 
 ################################################################################
 def setup(bot: "CWTBot") -> None:

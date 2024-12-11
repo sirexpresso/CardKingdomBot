@@ -118,7 +118,7 @@ class CollectionManager:
             for cfg in self._booster_config.card_configs[:qty]
         ]
         selection.sort(key=lambda c: c.index)
-        card_str = "\n".join(f"- {c.index:03d}. {c.name} ({c.rarity.proper_name})" for c in selection)
+        card_str = "\n".join(f"- {c.index:03d}. {c.propername} ({c.rarity.proper_name})" for c in selection)
 
         coll.handle_pull()
         for card in selection:

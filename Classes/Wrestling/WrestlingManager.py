@@ -440,3 +440,8 @@ class WrestlingManager:
         await view.wait()
 
 ################################################################################
+    async def enter_password(self, interaction: Interaction, pw: str) -> None:
+
+        return await self._wrestling_limited_mgr.enter_password(interaction, pw)
+
+################################################################################

@@ -254,10 +254,10 @@ class WrestlingCardCollection:
             qty = self[card]
             if qty is not None:
                 # card_strs.append(f"{BotEmojis.CheckGreen} `{card.index}` {card.name} *(x{qty.qty})*")
-                card_strs.append(f"✅ `{card.index}` **{card.name}** -*{card.rarity.proper_name}* *(x{qty.qty})*")
+                card_strs.append(f"✅ `{card.index}` **{card.propername}** -*{card.rarity.proper_name}* *(x{qty.qty})*")
             else:
                 # card_strs.append(f"{BotEmojis.CheckGray} `{card.index}` {card.name}")
-                card_strs.append(f"❌ `{card.index}` **{card.name}** -*{card.rarity.proper_name}*")
+                card_strs.append(f"❌ `{card.index}` **{card.propername}** -*{card.rarity.proper_name}*")
 
         return card_strs
 
@@ -520,7 +520,7 @@ class WrestlingCardCollection:
 
         card = self._mgr.card_manager.get_card_by_index(card_idx)
         embed = U.make_embed(
-            title=f"{card.name} {card.rarity.stars}",
+            title=f"{card.propername}",
             description=f"**Quote**:\n {U.split_string(card.description,35)}\n",
             fields=[
                 EmbedField(

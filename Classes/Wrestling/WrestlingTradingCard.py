@@ -107,6 +107,13 @@ class WrestlingTradingCard:
         self._name = value
         self.update()
 
+
+    @property
+    def propername(self) -> str:
+        if self.name is None:
+            return "Unknown"
+        return f"{self.name} {self.rarity.stars}"
+
 ################################################################################
     @property
     def rarity(self) -> CardRarity:

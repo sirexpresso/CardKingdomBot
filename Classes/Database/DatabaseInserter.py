@@ -48,8 +48,9 @@ class DatabaseInserter:
             try:
                 guild = GuildIDModel(guild_id=gid)
                 tcg_mgr = TCGManagerModel(guild_id=gid)
+                wcg_mgr = WrestlingTCGManagerModel(guild_id=gid)
 
-                db.add_all([guild, tcg_mgr])
+                db.add_all([guild, tcg_mgr, wcg_mgr])
                 db.commit()
             except Exception as e:
                 db.rollback()

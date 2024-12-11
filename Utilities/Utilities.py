@@ -403,7 +403,7 @@ class Utilities:
 
         match mentionable_type:
             case Utilities.MentionableType.User:
-                pattern = r"<@!?(\d+)>"
+                pattern = r"(?:<@!?(\d+)>|(\d+))"
             case Utilities.MentionableType.Role:
                 pattern = r"<@&(\d+)>"
             case Utilities.MentionableType.Channel:
@@ -481,7 +481,10 @@ class Utilities:
                 return
 
         if results:
-            mentionable_id = int(results.group(1))
+            if results.group(1):
+                mentionable_id = int(results.group(1))
+            else :
+                mentionable_id = int(results.group(2))
             guild: GuildData = interaction.client[interaction.guild_id]  # type: ignore
 
             match mentionable_type:

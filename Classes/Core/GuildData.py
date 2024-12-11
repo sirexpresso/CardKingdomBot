@@ -255,3 +255,21 @@ class GuildData:
         await self.blitzball_manager.check_completion(interaction)
 
 ################################################################################
+    async def check_password(self, interaction: Interaction, pw:str) -> None:
+
+        result = await self.blitzball_manager.enter_password(interaction, pw)
+        if result:
+            return
+
+        result = await self.wrestling_manager.enter_password(interaction, pw)
+        if result:
+            return
+
+        error = U.make_error(
+            title="Invalid Password",
+            message="The password you entered is invalid.",
+            solution="Please try again. ♥"
+        )
+        await interaction.respond(embed=error, ephemeral=True)
+
+################################################################################
