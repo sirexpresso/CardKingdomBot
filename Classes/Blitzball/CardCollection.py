@@ -231,7 +231,7 @@ class CardCollection:
                 
                 f"{cooldown_str}"
             ),
-            thumbnail_url=BotImages.CrownLogo,
+            thumbnail_url=BotImages.EBLCrown,
             fields=[
                 EmbedField(
                     name="__Season Breakdown__",
@@ -279,7 +279,7 @@ class CardCollection:
             embed = U.make_embed(
                 title=f"`{(await self.user).display_name}'s`\n __EBL Card Collection__",
                 description="\n".join(chunk),
-                thumbnail_url=BotImages.CrownLogo,
+                thumbnail_url=BotImages.EBLCrown,
                 footer_text=(
                     f"Total: {total_owned} | "
                     f"Unique: {num_owned}/{len(self._mgr.card_manager)}"

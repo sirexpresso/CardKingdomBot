@@ -197,7 +197,7 @@ class BlitzballManager:
             description=(
                 "Please select the type of booster pack you would like to open."
             ),
-            image_url=BotImages.CardKingdom
+            image_url=BotImages.EBLCrown
         )
         view = BoosterPackOpenView(interaction.user, self)
 
@@ -322,7 +322,7 @@ class BlitzballManager:
         prompt = U.make_embed(
             title="which season would you like to check?",
             description="please select the season you would like to check completion for...",
-            image_url=BotImages.CardKingdom,
+            image_url=BotImages.EBLCrown,
             )
         view = FroggeSelectView(interaction.user, Options)
 

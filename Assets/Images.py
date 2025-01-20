@@ -9,6 +9,7 @@ class BotImages:
     CrownLogo = "https://media.discordapp.net/attachments/1292590143714230415/1292590443237740574/ckcrownasset.png"
     BossQueen = "https://media.discordapp.net/attachments/1161840258963488919/1306064445109174322/QoC_Season_2_Batch_5.png"
     CRWCrown = "https://media.discordapp.net/attachments/1292590143714230415/1292592037086105743/crwringsiderumble.png"
+    EBLCrown = "https://media.discordapp.net/attachments/1161840258070106175/1323095170069299230/EBLfix_1.png"
     CardKingdom = "https://media.discordapp.net/attachments/1292590143714230415/1292590385125658735/CKS2Logo.png"
     CardKingdomflair1 = "https://media.discordapp.net/attachments/1161840258070106176/1248449554806997022/QoCBJ.png"
     CardKingdomflair2 = "https://media.discordapp.net/attachments/1161840258539851948/1306815286074413076/QoC__Blackjaque_Season_2_1.png"
