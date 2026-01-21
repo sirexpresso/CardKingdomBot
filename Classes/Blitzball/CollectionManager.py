@@ -101,7 +101,7 @@ class CollectionManager:
             await interaction.respond("You have no more pulls left for this period.", ephemeral=True)
             return
 
-        qty = 3
+        qty = 4
         match season:
             case Season.Season_One:
                 cards = self.card_manager.season1_cards
@@ -109,9 +109,11 @@ class CollectionManager:
                 cards = self.card_manager.season2_cards
             case Season.Season_Three:
                 cards = self.card_manager.season3_cards
+            case Season.Season_Four:
+                cards = self.card_manager.season4_cards
             case _:
                 cards = self.card_manager.all_cards
-                qty = 5
+                qty = 6
 
         selection = [
             cfg.getrandomcard(cards)

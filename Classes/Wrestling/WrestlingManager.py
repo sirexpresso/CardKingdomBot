@@ -352,7 +352,7 @@ class WrestlingManager:
                 remaining.remove(card)
 
         if len(remaining) != 0:
-            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!", ephemeral=True)
+            await interaction.respond(f"you are missing {len(remaining)} cards from {season.proper_name}!", ephemeral=True)
             return
 
         for card in cards:
@@ -365,7 +365,7 @@ class WrestlingManager:
 
         prompt = U.make_embed(
             title="Congratulations!",
-            description=f"You have completed the limited cards for season {season.proper_name}!",
+            description=f"You have completed the limited cards for {season.proper_name}!",
             image_url=card_img,
             footer_icon=interaction.user.avatar.url,
             footer_text=interaction.user.display_name

@@ -25,6 +25,8 @@ class BoosterPackOpenView(FroggeView):
         button_list = [
             SeasonOneButton(),
             SeasonTwoButton(),
+            SeasonThreeButton(),
+            SeasonFourButton(),
             MixedSeasonsButton(),
             CloseMessageButton()
         ]
@@ -62,6 +64,35 @@ class SeasonTwoButton(FroggeButton):
     async def callback(self, interaction: Interaction):
         await self.view.ctx.open_pack(interaction, Season.Season_Two)
         
+################################################################################
+class SeasonThreeButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Season Three",
+            disabled=False,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.open_pack(interaction, Season.Season_Three)
+
+################################################################################
+class SeasonFourButton(FroggeButton):
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.primary,
+            label="Season 4",
+            disabled=True,
+            row=0
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.open_pack(interaction, Season.Season_Four)
+
 ################################################################################
 class MixedSeasonsButton(FroggeButton):
     

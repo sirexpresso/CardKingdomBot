@@ -6,6 +6,7 @@ from sqlalchemy.orm import selectinload
 
 from .Models import *
 from .Schemas import *
+from .Schemas.Guild import BreakdownManagerSchema, BreakdownRaritySchema
 from .Schemas.TradingCardGame import LimitedManagerSchema, PrizeCardSchema
 
 if TYPE_CHECKING:
@@ -42,6 +43,7 @@ class DatabaseLoader:
                     selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.booster_slots).selectinload(WrestlingBoosterSlotConfigModel.rarity_weights),
                     selectinload(GuildIDModel.card_manager).selectinload(TCGManagerModel.passwords),
                     selectinload(GuildIDModel.wrestling_tcg_manager).selectinload(WrestlingTCGManagerModel.passwords),
+                    selectinload(GuildIDModel.breakdown_rarities)
                 ).all()
             except Exception as e:
                 print(e)
@@ -122,6 +124,9 @@ class DatabaseLoader:
                                     for collection in guild.wrestling_tcg_manager.collections
                                 ],
                             ),
+                            breakdown_manager=BreakdownManagerSchema(
+                                rarities=[BreakdownRaritySchema.model_validate(rarity)for rarity in guild.breakdown_rarities],
+                            )
                         )
                     )
                 )

@@ -1,3 +1,4 @@
+venv/scripts/activate
 alembic revision --autogenerate -m "[AUTO:] <message>"
 alembic upgrade head
 alembic downgrade -1

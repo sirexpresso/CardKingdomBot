@@ -12,6 +12,7 @@ class Season(FroggeEnum):
     Season_One = 0
     Season_Two = 1
     Season_Three = 2
+    Season_Four = 3
 
 ################################################################################
     @classmethod

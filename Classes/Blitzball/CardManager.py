@@ -84,6 +84,12 @@ class CardManager:
         return [c for c in self.all_cards if c.season == Season.Season_Three]
 
 ################################################################################
+    @property
+    def season4_cards(self) -> List[TradingCard]:
+
+        return[c for c in self.all_cards if c.season == Season.Season_Four]
+
+################################################################################
     def get_card_by_index(self, index: int) -> Optional[TradingCard]:
 
         return next((c for c in self.all_cards if c.index == int(index)), None)
@@ -110,6 +116,11 @@ class CardManager:
                 EmbedField(
                     name="__Season Three__",
                     value=f"`{len(self.season3_cards)}`",
+                    inline=True
+                ),
+                EmbedField(
+                    name="__Season Four__",
+                    value=f"`{len(self.season4_cards)}`",
                     inline=True
                 ),
             ]
@@ -174,6 +185,8 @@ class CardManager:
                 cards = self.season2_cards
             case Season.Season_Three:
                 cards = self.season3_cards
+            case Season.Season_Four:
+                cards = self.season4_cards
             case _:
                 raise ValueError(f"Invalid Season {season}")
 

@@ -17,6 +17,10 @@ class Team(FroggeEnum):
     DomaA = 10
     DomaB = 11
     Ala_Mhigo = 12
+    Tural = 13
+    Bozja = 14
+    Radz_at_Han = 15
+    Free_Agent = 16
 
 ################################################################################
     @property
@@ -48,6 +52,14 @@ class Team(FroggeEnum):
             return "Doma Rising Stars"
         elif self.value == 12:
             return "Ala Mhigo Liberators"
+        elif self.value == 13:
+            return "Tuliyollal Vidraal"
+        elif self.value == 14:
+            return "Bozja Manatriggers"
+        elif self.value == 15:
+            return "Radz-at-Han Radiance"
+        elif self.value == 16:
+            return "Free Agent Union"
 
         return self.name.replace("_", " ").title()
     

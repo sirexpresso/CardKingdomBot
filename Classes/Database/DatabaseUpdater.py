@@ -167,3 +167,11 @@ class DatabaseUpdater:
             error_message=f"WrestlingRarityWeightModel with ID {rw.id} not found",
             id=rw.id,
         )
+
+    def breakdown_rarity(self, br: BreakdownRarity):
+        self._update_record(
+            model_class=Models.BreakdownRarityModel,
+            data=br.to_dict(),
+            error_message=f"BreakdownRarityModel with ID {br._id} not found",
+            id=br._id,
+        )

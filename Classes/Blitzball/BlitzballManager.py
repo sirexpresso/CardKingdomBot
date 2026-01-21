@@ -337,14 +337,16 @@ class BlitzballManager:
             source = self.card_manager.season1_cards
         elif season is Season.Season_Two:
             source = self.card_manager.season2_cards
-        else:
+        elif season is Season.Season_Three:
             source = self.card_manager.season3_cards
+        else:
+            source = self.card_manager.season4_cards
 
         collection = self._collections[interaction.user.id]
 
         completion_cards = next((p for p in self._limited_mgr.prize_cards if p.season == season), None)
         if completion_cards is None:
-            await interaction.respond(f"there are no completion cards for season {season.proper_name}!", ephemeral=True)
+            await interaction.respond(f"there are no completion cards for {season.proper_name}!", ephemeral=True)
             return
 
         cards = [self.card_manager.get_card_by_index(c) for c in completion_cards.indexes]
@@ -361,7 +363,7 @@ class BlitzballManager:
                 remaining.remove(card)
 
         if len(remaining) != 0:
-            await interaction.respond(f"you are missing {len(remaining)} cards from season {season.proper_name}!", ephemeral=True)
+            await interaction.respond(f"you are missing {len(remaining)} cards from {season.proper_name}!", ephemeral=True)
             return
 
         for card in cards:
@@ -374,7 +376,7 @@ class BlitzballManager:
 
         prompt = U.make_embed(
             title="Congratulations!",
-            description=f"You have completed the limited cards for season {season.proper_name}!",
+            description=f"You have completed the limited cards for {season.proper_name}!",
             image_url=card_img,
             footer_icon=interaction.user.avatar.url,
             footer_text=interaction.user.display_name
