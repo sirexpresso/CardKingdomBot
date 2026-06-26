@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, List, Dict, Any
 
 from discord import Interaction, User
 
-from UI.Common import BasicTextModal
+from UI.Common import BasicTextModal, BasicNumberModal
 from Utilities import Utilities as U
 from Classes.Enums import Season
 from .CardCollection import CardCollection
@@ -271,6 +271,48 @@ class CollectionManager:
         await interaction.respond(
             f"Removing the following card(s) from {user.mention}:\n"
             f"`{card_str}`\n",
+            ephemeral=True
+        )
+
+################################################################################
+    async def give_shards_to_user(self, interaction: Interaction) -> None:
+
+        modal = BasicNumberModal(
+            title="Give Card Shards to User",
+            attribute="Shard Amount",
+            example="eg. '100'",
+            max_length=6,
+        )
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        amount = modal.value
+        if amount <= 0:
+            await interaction.respond("Amount must be greater than 0.", ephemeral=True)
+            return
+
+        prompt = U.make_embed(
+            title="Give Card Shards",
+            description=f"Who should receive **{amount} ⚡ Card Shards**? (@mention user)"
+        )
+        user = await U.listen_for(interaction, prompt, U.MentionableType.User)
+        if user is None:
+            return
+
+        collection = self[user.id]
+        collection.currency += amount
+
+        await interaction.respond(
+            embed=U.make_embed(
+                title="Card Shards Given!",
+                description=(
+                    f"**{amount} ⚡ Card Shards** have been added to {user.mention}'s EBL collection.\n"
+                    f"⚡ **New Balance:** `{collection.currency}`"
+                )
+            ),
             ephemeral=True
         )
 

@@ -26,6 +26,7 @@ class CardCollectionMenuView(FroggeView):
         if len(parent.current_trades) > 0:
             self.add_item(CompleteTradeButton())
         self.add_item(DisplayCardButton())
+        self.add_item(CardShopButton())
 
 ################################################################################
 class StartTradeButton(FroggeButton):
@@ -71,5 +72,20 @@ class DisplayCardButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.display_card(interaction)
+
+################################################################################
+class CardShopButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.secondary,
+            label="Card Shop ⚡",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.shop_menu(interaction)
 
 ################################################################################

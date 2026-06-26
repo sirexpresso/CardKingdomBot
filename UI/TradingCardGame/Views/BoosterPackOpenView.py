@@ -85,7 +85,7 @@ class SeasonFourButton(FroggeButton):
 
         super().__init__(
             style=ButtonStyle.primary,
-            label="Season 4",
+            label="Season Four",
             disabled=True,
             row=0
         )

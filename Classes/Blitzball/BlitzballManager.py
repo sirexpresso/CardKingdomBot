@@ -289,6 +289,11 @@ class BlitzballManager:
         await self._collections.remove_cards_from_user(interaction)
 
 ################################################################################
+    async def give_shards_to_user(self, interaction: Interaction) -> None:
+
+        await self._collections.give_shards_to_user(interaction)
+
+################################################################################
     async def limited_cards_menu(self, interaction: Interaction) -> None:
 
         await self._limited_mgr.limited_cards_menu(interaction)

@@ -82,6 +82,7 @@ class CardCollectionSchema(BaseModel):
     user_id: int
     pulls: int
     cooldown: Optional[datetime]
+    currency: int = 0
     cards: List[CardCountSchema]
 
     class Config:

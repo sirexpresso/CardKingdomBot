@@ -25,6 +25,42 @@ class CardRarity(FroggeEnum):
 
 ################################################################################
     @property
+    def breakdown_value(self) -> int:
+
+        match self:
+            case CardRarity.Common:
+                return 1
+            case CardRarity.Rare:
+                return 3
+            case CardRarity.Very_Rare:
+                return 10
+            case CardRarity.Mythic:
+                return 30
+            case CardRarity.Limited:
+                return 100
+            case _:
+                return 0
+
+################################################################################
+    @property
+    def redeem_cost(self) -> int:
+
+        match self:
+            case CardRarity.Common:
+                return 15
+            case CardRarity.Rare:
+                return 50
+            case CardRarity.Very_Rare:
+                return 200
+            case CardRarity.Mythic:
+                return 750
+            case CardRarity.Limited:
+                return 2500
+            case _:
+                return 0
+
+################################################################################
+    @property
     def color(self) -> Colour:
 
         match self:

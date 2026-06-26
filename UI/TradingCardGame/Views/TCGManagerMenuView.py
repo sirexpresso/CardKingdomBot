@@ -30,6 +30,7 @@ class TCGManagerMenuView(FroggeView):
             SetLimitedCardsButton(),
             RarityManagerButton(),
             CooldownResetButton(),
+            GiveShardsButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -177,6 +178,22 @@ class CooldownResetButton(FroggeButton):
 
     async def callback(self, interaction: Interaction):
         await self.view.ctx.cooldown_menu(interaction)
+        await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
+
+################################################################################
+class GiveShardsButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.success,
+            label="Give Card Shards ⚡",
+            disabled=False,
+            row=2
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.give_shards_to_user(interaction)
         await self.view.edit_message_helper(interaction, embed=await self.view.ctx.status())
 
 ################################################################################
