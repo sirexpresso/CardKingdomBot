@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, List, Dict, Any
 from attr import attributes
 from discord import Interaction, User
 
-from UI.Common import BasicTextModal
+from UI.Common import BasicTextModal, BasicNumberModal
 from Utilities import Utilities as U
 from Classes.Enums import Season
 from .WrestlingCardCollection import WrestlingCardCollection
@@ -112,6 +112,8 @@ class WrestlingCollectionManager:
                 cards = self.card_manager.season2_cards
             case Season.Season_Three:
                 cards = self.card_manager.season3_cards
+            case Season.Season_Four:
+                cards = self.card_manager.season4_cards
             case _:
                 cards = self.card_manager.all_cards
                 qty = 5
@@ -274,6 +276,48 @@ class WrestlingCollectionManager:
             f"`{card_str}`\n",
             ephemeral=True
         )
+################################################################################
+    async def give_shards_to_user(self, interaction: Interaction) -> None:
+
+        modal = BasicNumberModal(
+            title="Give Card Shards to User",
+            attribute="Shard Amount",
+            example="eg. '100'",
+            max_length=6,
+        )
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        amount = modal.value
+        if amount <= 0:
+            await interaction.respond("Amount must be greater than 0.", ephemeral=True)
+            return
+
+        prompt = U.make_embed(
+            title="Give Card Shards",
+            description=f"Who should receive **{amount} ⚡ Card Shards**? (@mention user)"
+        )
+        user = await U.listen_for(interaction, prompt, U.MentionableType.User)
+        if user is None:
+            return
+
+        collection = self[user.id]
+        collection.currency += amount
+
+        await interaction.respond(
+            embed=U.make_embed(
+                title="Card Shards Given!",
+                description=(
+                    f"**{amount} ⚡ Card Shards** have been added to {user.mention}'s CRW collection.\n"
+                    f"⚡ **New Balance:** `{collection.currency}`"
+                )
+            ),
+            ephemeral=True
+        )
+
 ################################################################################
     async def rarity_menu(self, interaction: Interaction) -> None:
 

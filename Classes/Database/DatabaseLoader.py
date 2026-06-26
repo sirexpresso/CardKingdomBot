@@ -77,6 +77,7 @@ class DatabaseLoader:
                                         user_id=collection.user_id,
                                         pulls=collection.pulls,
                                         cooldown=collection.cooldown,
+                                        currency=collection.currency,
                                         cards=[
                                             CardCountSchema(
                                                 id=card.id,
@@ -112,6 +113,7 @@ class DatabaseLoader:
                                         user_id=collection.user_id,
                                         pulls=collection.pulls,
                                         cooldown=collection.cooldown,
+                                        currency=collection.currency,
                                         cards=[
                                             CardCountSchema(
                                                 id=card.id,

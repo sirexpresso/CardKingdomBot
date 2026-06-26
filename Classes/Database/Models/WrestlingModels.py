@@ -99,6 +99,7 @@ class WrestlingCardCollectionModel(Base):
     user_id = Column(BigInteger, nullable=False)
     pulls = Column(Integer, nullable=False, server_default="3")
     cooldown = Column(TIMESTAMP(False), nullable=True)
+    currency = Column(Integer, nullable=False, server_default="0")
 
     # Relationships
     manager = relationship("WrestlingTCGManagerModel", back_populates="collections", passive_deletes=True)

@@ -9,8 +9,8 @@ from discord.ext.pages import Page
 from Assets import BotImages
 from Classes.Core.LazyLoadable import LazyUser
 from Classes.Enums import CardRarity, Season
-from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView, BasicNumberModal
-from UI.TradingCardGame import CardCollectionMenuView
+from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView, BasicNumberModal, ConfirmCancelView
+from UI.TradingCardGame import CardCollectionMenuView, CardShopView
 from Utilities import Utilities as U
 from .WrestlingCardCount import WrestlingCardCount
 
@@ -33,10 +33,12 @@ class WrestlingCardCollection:
         "_cards",
         "_pulls",
         "_cooldown",
+        "_currency",
     )
 
     PULLS_PER_PERIOD = 3
     COOLDOWN_SECONDS = 60 * 60 * 24  # 24 hours
+    COOLDOWN_REFRESH_COST = 20
 
 ################################################################################
     def __init__(self, mgr: WrestlingCollectionManager, _id: int, **kwargs) -> None:
@@ -49,6 +51,7 @@ class WrestlingCardCollection:
 
         self._pulls: int = kwargs.get("pulls", 0)
         self._cooldown: Optional[datetime] = kwargs.get("cooldown")
+        self._currency: int = kwargs.get("currency", 0)
 
 ################################################################################
     @classmethod
@@ -71,6 +74,7 @@ class WrestlingCardCollection:
 
         self._pulls = data["pulls"]
         self._cooldown = data["cooldown"]
+        self._currency = data.get("currency", 0)
 
         return self
 
@@ -119,6 +123,12 @@ class WrestlingCardCollection:
 
 ################################################################################
     @property
+    def card_manager(self):
+
+        return self._mgr.card_manager
+
+################################################################################
+    @property
     def remaining_pulls(self) -> int:
 
         return max(0, self.PULLS_PER_PERIOD - self._pulls)
@@ -139,6 +149,18 @@ class WrestlingCardCollection:
     def cooldown_dt(self, value: Optional[datetime]) -> None:
 
         self._cooldown = value
+        self.update()
+
+################################################################################
+    @property
+    def currency(self) -> int:
+
+        return self._currency
+
+    @currency.setter
+    def currency(self, value: int) -> None:
+
+        self._currency = value
         self.update()
 
 ################################################################################
@@ -194,6 +216,7 @@ class WrestlingCardCollection:
         return {
             "pulls": self._pulls,
             "cooldown": self._cooldown.isoformat() if self._cooldown is not None else None,
+            "currency": self._currency,
         }
 
 ################################################################################
@@ -226,11 +249,12 @@ class WrestlingCardCollection:
                 f"[`{len(self._cards)}`] **Total Cards**\n\n"
                 
                 f"[`{len(self.current_trades)}`] **Current Trades**\n\n"
-                
+
                 "__**Current Pulls**__\n"
                 f"[`{self._pulls}/{self.PULLS_PER_PERIOD}`] pulls remaining\n\n"
-                
+
                 f"{cooldown_str}"
+                f"⚡ **Card Shards:** `{self._currency}`\n"
             ),
             thumbnail_url=BotImages.CRWCrown,
             fields=[
@@ -298,6 +322,202 @@ class WrestlingCardCollection:
 
         frogginator = Frogginator(pages, self, custom_view=view)
         await frogginator.respond(interaction, ephemeral=True)
+
+################################################################################
+    def shard_info(self) -> Embed:
+
+        # Top 5 cards by shard yield from extras
+        dupes = sorted(
+            [c for c in self._cards if c.qty > 1],
+            key=lambda c: (c.qty - 1) * c.card.rarity.breakdown_value,
+            reverse=True
+        )[:5]
+
+        if dupes:
+            dupes_str = "\n".join(
+                f"• `x{c.qty}` `{c.card.index:03d}` **{c.card.propername}** *({c.card.rarity.proper_name})* "
+                f"— break down {c.qty - 1} extra(s) for "
+                f"**{(c.qty - 1) * c.card.rarity.breakdown_value} ⚡**"
+                for c in dupes
+            )
+        else:
+            dupes_str = "*No duplicate cards yet.*"
+
+        rates_str = "\n".join(
+            f"• **{r.proper_name}**: `{r.breakdown_value} ⚡`"
+            for r in CardRarity
+        )
+
+        return U.make_embed(
+            title="__Card Shard Reference__",
+            description=(
+                f"⚡ **Current Balance:** `{self._currency}`\n\n"
+
+                f"__**Your Top Duplicates**__\n"
+                f"{dupes_str}\n\n"
+
+                f"__**Breakdown Rates**__\n"
+                f"{rates_str}"
+            ),
+            thumbnail_url=BotImages.CRWCrown,
+        )
+
+################################################################################
+    def shop_status(self) -> Embed:
+
+        bd_str = "\n".join(
+            f"• **{r.proper_name}**: `{r.breakdown_value} ⚡`"
+            for r in CardRarity
+        )
+        rd_str = "\n".join(
+            f"• **{r.proper_name}**: `{r.redeem_cost} ⚡`"
+            for r in CardRarity
+        )
+
+        return U.make_embed(
+            title="__Card Shop__",
+            description=(
+                f"⚡ **Current Card Shards:** `{self._currency}`\n\n"
+
+                f"__**Breakdown Values**__\n"
+                f"{bd_str}\n\n"
+
+                f"__**Card Redemption Costs**__\n"
+                f"{rd_str}\n\n"
+
+                f"__**Services**__\n"
+                f"• **Cooldown Refresh**: `{self.COOLDOWN_REFRESH_COST} ⚡`"
+            ),
+            thumbnail_url=BotImages.CRWCrown,
+        )
+
+################################################################################
+    async def breakdown_card(self, interaction: Interaction) -> None:
+
+        modal = BasicTextModal(
+            title="Breakdown Card(s)",
+            attribute="Card ID(s)",
+            example="eg. '069' or '069, 123, 045'",
+            multiline=True,
+            instructions=InstructionsInfo(
+                placeholder="Enter one or more comma-separated card IDs to break down.",
+                value="Enter the comma-separated card IDs you want to break down."
+            )
+        )
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        raw_ids = [i.strip() for i in modal.value.split(",")]
+
+        # Validate all IDs are integers
+        try:
+            card_indexes = [int(i) for i in raw_ids]
+        except ValueError:
+            await interaction.respond(
+                embed=U.make_error(
+                    title="Invalid Input",
+                    message="One or more IDs could not be parsed.",
+                    solution="Enter only numbers separated by commas."
+                ),
+                ephemeral=True
+            )
+            return
+
+        # Count how many of each ID were requested (supports duplicates)
+        requested: Dict[int, int] = {}
+        for idx in card_indexes:
+            requested[idx] = requested.get(idx, 0) + 1
+
+        # Validate ownership and sufficient quantity
+        invalid, insufficient, breakdown_list = [], [], []
+        for idx, amount in requested.items():
+            if idx not in self.owned_indexes:
+                invalid.append(idx)
+                continue
+            count = next(c for c in self._cards if c.card.index == idx)
+            if count.qty - amount < 1:
+                insufficient.append(
+                    f"• `{idx:03d}` **{count.card.propername}** "
+                    f"(have `{count.qty}`, max breakdownable `{count.qty - 1}`)"
+                )
+            else:
+                breakdown_list.append((count, amount))
+
+        if invalid:
+            await interaction.respond(
+                embed=U.make_error(
+                    title="Cards Not Found",
+                    message=(
+                        "You don't own the following card ID(s):\n"
+                        f"• {', '.join(str(i) for i in invalid)}"
+                    ),
+                    solution="Check your collection and try again."
+                ),
+                ephemeral=True
+            )
+            return
+
+        if insufficient:
+            await interaction.respond(
+                embed=U.make_error(
+                    title="Not Enough Copies",
+                    message="You don't have enough copies of:\n" + "\n".join(insufficient),
+                    solution="Check your collection and try again."
+                ),
+                ephemeral=True
+            )
+            return
+
+        total_shards = sum(count.card.rarity.breakdown_value * amount for count, amount in breakdown_list)
+        card_list_str = "\n".join(
+            f"• `x{amount}` `{count.card.index:03d}` **{count.card.propername}** "
+            f"*({count.card.rarity.proper_name})* → {count.card.rarity.breakdown_value * amount} ⚡"
+            for count, amount in breakdown_list
+        )
+
+        confirm_embed = U.make_embed(
+            title="__Breakdown Card(s)__",
+            description=(
+                f"{card_list_str}\n\n"
+                f"**Total:** `{total_shards} ⚡`\n\n"
+                f"*This action cannot be undone.*"
+            ),
+        )
+        confirm_view = ConfirmCancelView(interaction.user, return_interaction=True)
+        await interaction.respond(embed=confirm_embed, view=confirm_view, ephemeral=True)
+        await confirm_view.wait()
+
+        if not confirm_view.complete or confirm_view.value is False:
+            return
+
+        _, confirm_interaction = confirm_view.value
+        for count, amount in breakdown_list:
+            for _ in range(amount):
+                self.remove_card_by_index(count.card.index)
+        self._currency += total_shards
+        self.update()
+
+        await confirm_interaction.respond(
+            embed=U.make_embed(
+                title="Cards Broken Down!",
+                description=(
+                    f"`{sum(a for _, a in breakdown_list)}` card(s) broken down "
+                    f"for **{total_shards} ⚡**.\n"
+                    f"⚡ **New Balance:** `{self._currency}`"
+                ),
+            ),
+            ephemeral=True
+        )
+
+################################################################################
+    async def shop_menu(self, interaction: Interaction) -> None:
+
+        embed = self.shop_status()
+        view = CardShopView(interaction.user, self)
+        await interaction.respond(embed=embed, view=view, ephemeral=True)
 
 ################################################################################
     def add_card(self, card: WrestlingTradingCard) -> None:
@@ -485,7 +705,9 @@ class WrestlingCardCollection:
 ################################################################################
     def remove_card_by_index(self, index: int) -> None:
 
-        count = next((c for c in self._cards if c.card.index == int(index)))
+        count = next((c for c in self._cards if c.card.index == int(index)), None)
+        if count is None:
+            return
         if count.qty == 1:
             count.delete()
         else:

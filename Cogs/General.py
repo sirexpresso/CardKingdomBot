@@ -1,4 +1,3 @@
-from tkinter.font import names
 from typing import TYPE_CHECKING
 
 from discord import (

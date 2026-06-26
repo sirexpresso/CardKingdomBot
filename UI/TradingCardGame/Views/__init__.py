@@ -8,4 +8,5 @@ from .CooldownMenuView import CooldownMenuView
 from .CardCollectionMenuView import CardCollectionMenuView
 from .PrizeCardStatusView import PrizeCardStatusView
 from .LimitedCardsMenuView import LimitedCardsMenuView
+from .CardShopView import CardShopView
 ################################################################################
