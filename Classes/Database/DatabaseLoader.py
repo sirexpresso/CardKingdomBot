@@ -58,6 +58,8 @@ class DatabaseLoader:
                             tcg_manager=TCGManagerSchema(
                                 match_days=guild.card_manager.match_days,
                                 log_channel_id=guild.card_manager.log_channel_id,
+                                jackpot_card_index=guild.card_manager.jackpot_card_index,
+                                jackpot_expires_at=guild.card_manager.jackpot_expires_at,
                                 cards=[TradingCardSchema.model_validate(card) for card in guild.card_manager.cards],
                                 limited_manager=LimitedManagerSchema(
                                     prize_cards=[PrizeCardSchema.model_validate(card) for card in guild.card_manager.prize_cards],
@@ -78,6 +80,7 @@ class DatabaseLoader:
                                         pulls=collection.pulls,
                                         cooldown=collection.cooldown,
                                         currency=collection.currency,
+                                        jackpot_claimed_expires_at=collection.jackpot_claimed_expires_at,
                                         cards=[
                                             CardCountSchema(
                                                 id=card.id,
@@ -93,6 +96,8 @@ class DatabaseLoader:
                             wrestling_manager=WrestlingManagerSchema(
                                 match_days=guild.wrestling_tcg_manager.match_days,
                                 log_channel_id=guild.wrestling_tcg_manager.log_channel_id,
+                                jackpot_card_index=guild.wrestling_tcg_manager.jackpot_card_index,
+                                jackpot_expires_at=guild.wrestling_tcg_manager.jackpot_expires_at,
                                 cards=[WrestlingTradingCardSchema.model_validate(card) for card in guild.wrestling_tcg_manager.cards],
                                 wrestling_limited_manager=WrestlingLimitedManagerSchema(
                                     wrestling_prize_cards=[WrestlingPrizeCardSchema.model_validate(card)
@@ -114,6 +119,7 @@ class DatabaseLoader:
                                         pulls=collection.pulls,
                                         cooldown=collection.cooldown,
                                         currency=collection.currency,
+                                        jackpot_claimed_expires_at=collection.jackpot_claimed_expires_at,
                                         cards=[
                                             CardCountSchema(
                                                 id=card.id,

@@ -64,6 +64,7 @@ class CardCollectionSchema(BaseModel):
     pulls: int
     cooldown: Optional[datetime]
     currency: int = 0
+    jackpot_claimed_expires_at: Optional[datetime] = None
     cards: List[CardCountSchema]
 
     class Config:
@@ -112,6 +113,8 @@ class TCGManagerSchema(BaseModel):
     log_channel_id: Optional[int]
     limited_manager: LimitedManagerSchema
     booster_slots: List[BoosterSlotConfigSchema]
+    jackpot_card_index: Optional[int] = None
+    jackpot_expires_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

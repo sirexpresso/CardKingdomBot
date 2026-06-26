@@ -83,6 +83,7 @@ class CardCollectionSchema(BaseModel):
     pulls: int
     cooldown: Optional[datetime]
     currency: int = 0
+    jackpot_claimed_expires_at: Optional[datetime] = None
     cards: List[CardCountSchema]
 
     class Config:
@@ -112,6 +113,8 @@ class WrestlingManagerSchema(BaseModel):
     log_channel_id: Optional[int]
     wrestling_limited_manager: WrestlingLimitedManagerSchema
     booster_slots: List[WrestlingBoosterSlotConfigSchema]
+    jackpot_card_index: Optional[int] = None
+    jackpot_expires_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

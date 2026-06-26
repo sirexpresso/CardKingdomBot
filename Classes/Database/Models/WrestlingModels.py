@@ -100,6 +100,7 @@ class WrestlingCardCollectionModel(Base):
     pulls = Column(Integer, nullable=False, server_default="3")
     cooldown = Column(TIMESTAMP(False), nullable=True)
     currency = Column(Integer, nullable=False, server_default="0")
+    jackpot_claimed_expires_at = Column(TIMESTAMP(False), nullable=True)
 
     # Relationships
     manager = relationship("WrestlingTCGManagerModel", back_populates="collections", passive_deletes=True)
@@ -131,6 +132,8 @@ class WrestlingTCGManagerModel(Base):
     guild_id = Column(BigInteger, ForeignKey("guild_ids.guild_id", name="tcg_managers_guild_ids_fkey", ondelete="CASCADE"), primary_key=True)
     match_days = Column(ARRAY(Integer), nullable=False, server_default="{}")
     log_channel_id = Column(BigInteger, nullable=True)
+    jackpot_card_index = Column(Integer, nullable=True)
+    jackpot_expires_at = Column(TIMESTAMP(False), nullable=True)
 
     # Relationships
     guild = relationship("GuildIDModel", back_populates="wrestling_tcg_manager", passive_deletes=True)

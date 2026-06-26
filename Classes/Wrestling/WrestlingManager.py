@@ -13,7 +13,8 @@ from PIL import Image, UnidentifiedImageError
 from discord import Embed, Interaction, File, User, TextChannel, SelectOption
 
 from Classes.Core.LazyLoadable import LazyChannel
-from UI.Common import FroggeSelectView, ConfirmCancelView
+from Classes.Core.JackpotCard import JackpotCard
+from UI.Common import FroggeSelectView, ConfirmCancelView, BasicNumberModal
 from UI.TradingCardGame import BoosterPackOpenView, CooldownMenuView, TCGManagerMenuView
 from Utilities import Utilities as U
 from .WrestlingCardManager import WrestlingCardManager
@@ -40,6 +41,7 @@ class WrestlingManager:
         "_collections",
         "_log_channel",
         "_wrestling_limited_mgr",
+        "_jackpot",
     )
 
 ################################################################################
@@ -51,6 +53,7 @@ class WrestlingManager:
         self._collections: WrestlingCollectionManager = WrestlingCollectionManager(self)
         self._log_channel: LazyChannel = LazyChannel(self, None)
         self._wrestling_limited_mgr: WrestlingLimitedManager = WrestlingLimitedManager(self)
+        self._jackpot: Optional[JackpotCard] = None
 
 ################################################################################
     def load_all(self, data: Dict[str, Any]) -> None:
@@ -61,6 +64,13 @@ class WrestlingManager:
         self._collections.load_all(data["collections"], data["booster_slots"])
         self._log_channel = LazyChannel(self, data["log_channel_id"])
         self._wrestling_limited_mgr.load_all(data["wrestling_limited_manager"])
+
+        card_index = data.get("jackpot_card_index")
+        expires_at = data.get("jackpot_expires_at")
+        if card_index is not None and expires_at is not None:
+            self._jackpot = JackpotCard(card_index, expires_at)
+            if not self._jackpot.is_active:
+                self._jackpot = None
 
 ################################################################################
     @property
@@ -113,11 +123,22 @@ class WrestlingManager:
         self.bot.db.update.wrestling_tcg_manager(self)
 
 ################################################################################
+    @property
+    def jackpot(self) -> Optional[JackpotCard]:
+
+        return self._jackpot
+
+################################################################################
     def to_dict(self) -> Dict[str, Any]:
 
+        jackpot_dict = self._jackpot.to_dict() if self._jackpot and self._jackpot.is_active else {
+            "jackpot_card_index": None,
+            "jackpot_expires_at": None,
+        }
         return {
             "match_days": [d.value for d in self._match_days],
-            "log_channel_id": self._log_channel.id
+            "log_channel_id": self._log_channel.id,
+            **jackpot_dict,
         }
 
 ################################################################################
@@ -141,6 +162,54 @@ class WrestlingManager:
         return U.make_embed(
             title="Wrestling Manager",
             description=description,
+        )
+
+################################################################################
+    async def set_jackpot(self, interaction: Interaction) -> None:
+
+        from datetime import timedelta
+
+        modal = BasicNumberModal(
+            title="Set Jackpot Card",
+            attribute="Card ID",
+            example="eg. '069'",
+            max_length=4,
+        )
+        await interaction.response.send_modal(modal)
+        await modal.wait()
+
+        if not modal.complete:
+            return
+
+        card = self._cards_mgr.get_card_by_index(modal.value)
+        if card is None:
+            await interaction.respond(
+                embed=U.make_error(
+                    title="Card Not Found",
+                    message=f"No CRW card with ID `{modal.value}` exists.",
+                    solution="Check the card ID and try again."
+                ),
+                ephemeral=True
+            )
+            return
+
+        self._jackpot = JackpotCard(
+            card_index=card.index,
+            expires_at=datetime.now() + timedelta(days=7),
+        )
+        self.update()
+
+        await interaction.respond(
+            embed=U.make_embed(
+                title="🎰 Jackpot Set!",
+                description=(
+                    f"**{card.propername}** *({card.rarity.proper_name})* is now the CRW Jackpot card!\n\n"
+                    f"**Bonus:** `{JackpotCard.BONUS} ⚡ Card Shards`\n"
+                    f"**Expires:** {U.format_dt(self._jackpot.expires_at)}"
+                ),
+                color=card.rarity.color,
+            ),
+            ephemeral=True
         )
 
 ################################################################################
