@@ -34,6 +34,7 @@ class WrestlingCardCollection:
         "_pulls",
         "_cooldown",
         "_currency",
+        "_jackpot_claimed_expires_at",
     )
 
     PULLS_PER_PERIOD = 3
@@ -52,6 +53,7 @@ class WrestlingCardCollection:
         self._pulls: int = kwargs.get("pulls", 0)
         self._cooldown: Optional[datetime] = kwargs.get("cooldown")
         self._currency: int = kwargs.get("currency", 0)
+        self._jackpot_claimed_expires_at: Optional[datetime] = kwargs.get("jackpot_claimed_expires_at")
 
 ################################################################################
     @classmethod
@@ -75,6 +77,7 @@ class WrestlingCardCollection:
         self._pulls = data["pulls"]
         self._cooldown = data["cooldown"]
         self._currency = data.get("currency", 0)
+        self._jackpot_claimed_expires_at = data.get("jackpot_claimed_expires_at")
 
         return self
 
@@ -126,6 +129,24 @@ class WrestlingCardCollection:
     def card_manager(self):
 
         return self._mgr.card_manager
+
+################################################################################
+    @property
+    def jackpot(self):
+
+        return self._mgr.jackpot
+
+################################################################################
+    @property
+    def jackpot_claimed_expires_at(self) -> Optional[datetime]:
+
+        return self._jackpot_claimed_expires_at
+
+    @jackpot_claimed_expires_at.setter
+    def jackpot_claimed_expires_at(self, value: Optional[datetime]) -> None:
+
+        self._jackpot_claimed_expires_at = value
+        self.update()
 
 ################################################################################
     @property
@@ -217,6 +238,7 @@ class WrestlingCardCollection:
             "pulls": self._pulls,
             "cooldown": self._cooldown.isoformat() if self._cooldown is not None else None,
             "currency": self._currency,
+            "jackpot_claimed_expires_at": self._jackpot_claimed_expires_at,
         }
 
 ################################################################################
@@ -359,6 +381,38 @@ class WrestlingCardCollection:
                 f"__**Breakdown Rates**__\n"
                 f"{rates_str}"
             ),
+            thumbnail_url=BotImages.CRWCrown,
+        )
+
+################################################################################
+    def jackpot_status(self) -> Embed:
+
+        jackpot = self.jackpot
+        if jackpot is None or not jackpot.is_active:
+            return U.make_embed(
+                title="🎰 Blackjaque's Jackpot!",
+                description="*There is no active Jackpot this week. Check back soon!*",
+                thumbnail_url=BotImages.CRWCrown,
+            )
+
+        card = self.card_manager.get_card_by_index(jackpot.card_index)
+        already_claimed = self._jackpot_claimed_expires_at == jackpot.expires_at
+        card_str = (
+            f"`{card.index:03d}` **{card.propername}** *({card.rarity.proper_name})*"
+            if card else f"`{jackpot.card_index:03d}` *(unknown card)*"
+        )
+
+        return U.make_embed(
+            title="🎰 Blackjaque's Jackpot!",
+            description=(
+                f"**This Week's Featured Card:**\n{card_str}\n\n"
+                f"**Bonus Reward:** `{jackpot.bonus} ⚡ Card Shards`\n\n"
+                f"**Expires:** {U.format_dt(jackpot.expires_at)}\n\n"
+                + ("✅ **You've already claimed this week's Jackpot!**"
+                   if already_claimed else
+                   "🎰 *Pull this card from a booster pack to claim the bonus!*")
+            ),
+            color=card.rarity.color if card else None,
             thumbnail_url=BotImages.CRWCrown,
         )
 

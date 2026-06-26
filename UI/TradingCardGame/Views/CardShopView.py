@@ -27,6 +27,7 @@ class CardShopView(FroggeView):
         self.add_item(RedeemCardButton())
         self.add_item(BreakdownCardButton())
         self.add_item(ShardInfoButton())
+        self.add_item(JackpotInfoButton())
 
 ################################################################################
 class RefreshCooldownButton(FroggeButton):
@@ -175,6 +176,23 @@ class ShardInfoButton(FroggeButton):
     async def callback(self, interaction: Interaction) -> None:
 
         embed = self.view.ctx.shard_info()
+        await interaction.respond(embed=embed, ephemeral=True)
+
+################################################################################
+class JackpotInfoButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.secondary,
+            label="🎰 Blackjaque's Jackpot",
+            disabled=False,
+            row=2
+        )
+
+    async def callback(self, interaction: Interaction) -> None:
+
+        embed = self.view.ctx.jackpot_status()
         await interaction.respond(embed=embed, ephemeral=True)
 
 ################################################################################

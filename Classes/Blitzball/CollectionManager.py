@@ -87,6 +87,12 @@ class CollectionManager:
 
 ################################################################################
     @property
+    def jackpot(self):
+
+        return self._mgr.jackpot
+
+################################################################################
+    @property
     def current_trades(self) -> List[Trade]:
 
         return self._trades
@@ -126,13 +132,28 @@ class CollectionManager:
         for card in selection:
             coll.add_card(card)
 
+        # Jackpot check — first pull of the featured card this week wins 500 ⚡
+        jackpot = self.jackpot
+        jackpot_str = ""
+        if jackpot and jackpot.is_active and coll.jackpot_claimed_expires_at != jackpot.expires_at:
+            jackpot_card = next((c for c in selection if c.index == jackpot.card_index), None)
+            if jackpot_card is not None:
+                coll.jackpot_claimed_expires_at = jackpot.expires_at
+                coll.currency += jackpot.bonus
+                jackpot_str = (
+                    f"\n\n🎰 **Blackjaque's Jackpot!**\n"
+                    f"You pulled **{jackpot_card.propername}** and earned "
+                    f"**{jackpot.bonus} ⚡ bonus Card Shards!**"
+                )
+
         confirm = U.make_embed(
             title="Booster Pack",
             description=(
                 "You have opened a booster pack!\n\n"
-                
+
                 "Here are the cards you have received:\n"
                 f"{card_str}"
+                f"{jackpot_str}"
             ),
             image_url=await self._mgr.generate_cards_image(selection)
         )
