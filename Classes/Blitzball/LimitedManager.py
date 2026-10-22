@@ -210,6 +210,36 @@ class LimitedManager:
         await interaction.respond("Password Added")
 
 ################################################################################
+    async def view_passwords(self, interaction: Interaction) -> None:
+
+        if not self._passwords:
+            await interaction.respond(
+                embed=U.make_embed(
+                    title="Password Cards",
+                    description="*No passwords are currently registered.*"
+                ),
+                ephemeral=True
+            )
+            return
+
+        lines = []
+        for pw in self._passwords:
+            cards = [self._mgr.card_manager.get_card_by_index(i) for i in pw.indexes]
+            card_str = ", ".join(
+                f"`{i}` {c.propername}" if c else f"`{i}` *(unknown)*"
+                for i, c in zip(pw.indexes, cards)
+            )
+            lines.append(f"**`{pw.password}`** → {card_str}")
+
+        await interaction.respond(
+            embed=U.make_embed(
+                title=f"Password Cards [{len(self._passwords)}]",
+                description="\n".join(lines)
+            ),
+            ephemeral=True
+        )
+
+################################################################################
     async def remove_password(self, interaction: Interaction) -> None:
 
         prompt = U.make_embed(

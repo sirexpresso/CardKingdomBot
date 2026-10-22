@@ -21,6 +21,9 @@ class Team(FroggeEnum):
     Bozja = 14
     Radz_at_Han = 15
     Free_Agent = 16
+    DomaC = 17
+    Alexandria = 18
+
 
 ################################################################################
     @property
@@ -60,6 +63,10 @@ class Team(FroggeEnum):
             return "Radz-at-Han Radiance"
         elif self.value == 16:
             return "Free Agent Union"
+        elif self.value == 17:
+            return "Doma Auspices"
+        elif self.value == 18:
+            return "Rose Knights of Alexandria"
 
         return self.name.replace("_", " ").title()
     

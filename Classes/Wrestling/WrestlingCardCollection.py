@@ -39,7 +39,7 @@ class WrestlingCardCollection:
 
     PULLS_PER_PERIOD = 3
     COOLDOWN_SECONDS = 60 * 60 * 24  # 24 hours
-    COOLDOWN_REFRESH_COST = 20
+    COOLDOWN_REFRESH_COST = 100
 
 ################################################################################
     def __init__(self, mgr: WrestlingCollectionManager, _id: int, **kwargs) -> None:
@@ -414,6 +414,7 @@ class WrestlingCardCollection:
             ),
             color=card.rarity.color if card else None,
             thumbnail_url=BotImages.CRWCrown,
+            image_url=card.image if card else None,
         )
 
 ################################################################################

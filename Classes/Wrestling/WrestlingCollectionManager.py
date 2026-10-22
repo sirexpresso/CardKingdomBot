@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, List, Dict, Any
 from attr import attributes
 from discord import Interaction, User
 
+from Assets import BotImages
 from UI.Common import BasicTextModal, BasicNumberModal
 from Utilities import Utilities as U
 from Classes.Enums import Season
@@ -137,30 +138,35 @@ class WrestlingCollectionManager:
 
         # Jackpot check — first pull of the featured card this week wins 500 ⚡
         jackpot = self.jackpot
-        jackpot_str = ""
+        jackpot_card_won = None
         if jackpot and jackpot.is_active and coll.jackpot_claimed_expires_at != jackpot.expires_at:
-            jackpot_card = next((c for c in selection if c.index == jackpot.card_index), None)
-            if jackpot_card is not None:
+            jackpot_card_won = next((c for c in selection if c.index == jackpot.card_index), None)
+            if jackpot_card_won is not None:
                 coll.jackpot_claimed_expires_at = jackpot.expires_at
                 coll.currency += jackpot.bonus
-                jackpot_str = (
-                    f"\n\n🎰 **Blackjaque's Jackpot!**\n"
-                    f"You pulled **{jackpot_card.propername}** and earned "
-                    f"**{jackpot.bonus} ⚡ bonus Card Shards!**"
-                )
 
         confirm = U.make_embed(
             title="Booster Pack",
             description=(
                 "You have opened a booster pack!\n\n"
-
                 "Here are the cards you have received:\n"
                 f"{card_str}"
-                f"{jackpot_str}"
             ),
             image_url=await self._mgr.generate_cards_image(selection)
         )
         await interaction.respond(embed=confirm, ephemeral=True)
+
+        if jackpot_card_won is not None:
+            jackpot_embed = U.make_embed(
+                title="🎰 Blackjaque's Jackpot!",
+                description=(
+                    f"You pulled **{jackpot_card_won.propername}** and earned "
+                    f"**{jackpot.bonus} ⚡ bonus Card Shards!**\n\n"
+                    f"⚡ **New Balance:** `{coll.currency}`"
+                ),
+                image_url=BotImages.BJjackpot,
+            )
+            await interaction.respond(embed=jackpot_embed, ephemeral=True)
 
 ################################################################################
     async def user_menu(self, interaction: Interaction, user: User) -> None:

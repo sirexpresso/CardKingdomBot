@@ -26,6 +26,7 @@ class LimitedCardsMenuView(FroggeView):
             RemovePrizeCardButton(),
             AddPasswordButton(),
             RemovePasswordButton(),
+            ViewPasswordsButton(),
             CloseMessageButton()
         ]
         for btn in button_list:
@@ -110,5 +111,20 @@ class RemovePasswordButton(FroggeButton):
     async def callback(self, interaction: Interaction):
         await self.view.ctx.remove_password(interaction)
         await self.view.edit_message_helper(interaction, embed=self.view.ctx.status())
+
+################################################################################
+class ViewPasswordsButton(FroggeButton):
+
+    def __init__(self):
+
+        super().__init__(
+            style=ButtonStyle.secondary,
+            label="View Passwords",
+            disabled=False,
+            row=1
+        )
+
+    async def callback(self, interaction: Interaction):
+        await self.view.ctx.view_passwords(interaction)
 
 ################################################################################
