@@ -8,6 +8,7 @@ from typing import Any, List, Optional, Tuple, Union, Literal, TYPE_CHECKING
 
 import emoji
 import pytz
+from .TimeUtils import chicago_now
 from discord import (
     Colour,
     Embed,
@@ -36,13 +37,7 @@ if TYPE_CHECKING:
     from Classes import GuildData
 ################################################################################
 
-__all__ = ("Utilities", "chicago_now")
-
-_CHICAGO_TZ = pytz.timezone("US/Central")
-
-def chicago_now() -> datetime:
-    """Return the current naive datetime in Chicago local time (US/Central)."""
-    return datetime.now(tz=_CHICAGO_TZ).replace(tzinfo=None)
+__all__ = ("Utilities",)
 
 TimestampStyle = Literal["f", "F", "d", "D", "t", "T", "R"]
 
