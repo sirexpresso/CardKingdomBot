@@ -6,6 +6,7 @@ from typing import Optional
 from discord import Embed, Colour
 
 from Assets import BotImages
+from Utilities.Utilities import chicago_now
 ################################################################################
 
 __all__ = ("ErrorMessage", )
@@ -41,7 +42,7 @@ class ErrorMessage(Embed):
             inline=True
         )
 
-        self.timestamp = datetime.now()
+        self.timestamp = chicago_now()
         self.set_thumbnail(url=BotImages.BossQueen)
 
         

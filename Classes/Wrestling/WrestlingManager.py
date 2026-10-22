@@ -16,7 +16,7 @@ from Classes.Core.LazyLoadable import LazyChannel
 from Classes.Core.JackpotCard import JackpotCard
 from UI.Common import FroggeSelectView, ConfirmCancelView, BasicNumberModal
 from UI.TradingCardGame import BoosterPackOpenView, CooldownMenuView, TCGManagerMenuView
-from Utilities import Utilities as U
+from Utilities import Utilities as U, chicago_now
 from .WrestlingCardManager import WrestlingCardManager
 from .WrestlingCollectionManager import WrestlingCollectionManager
 from .WrestlingLimitedManager import WrestlingLimitedManager
@@ -195,7 +195,7 @@ class WrestlingManager:
 
         self._jackpot = JackpotCard(
             card_index=card.index,
-            expires_at=datetime.now() + timedelta(days=7),
+            expires_at=chicago_now() + timedelta(days=7),
         )
         self.update()
 
@@ -243,7 +243,7 @@ class WrestlingManager:
 ################################################################################
     async def booster(self, interaction: Interaction) -> None:
 
-        if datetime.now().weekday() not in [d.value for d in self.match_days]:
+        if chicago_now().weekday() not in [d.value for d in self.match_days]:
             await interaction.respond("Wrestling matches are not scheduled for today.", ephemeral=True)
             return
 
@@ -305,7 +305,7 @@ class WrestlingManager:
             except ValueError:
                 pass
 
-        date_str = datetime.now().isoformat().replace(":", "_")
+        date_str = chicago_now().isoformat().replace(":", "_")
         filepath = f"CardsImage-{date_str}.png"
         canvas.save(filepath)
 

@@ -11,7 +11,7 @@ from Classes.Core.LazyLoadable import LazyUser
 from Classes.Enums import CardRarity, Season
 from UI.Common import Frogginator, BasicTextModal, InstructionsInfo, FroggeSelectView, BasicNumberModal, ConfirmCancelView
 from UI.TradingCardGame import CardCollectionMenuView, CardShopView
-from Utilities import Utilities as U
+from Utilities import Utilities as U, chicago_now
 from .CardCount import CardCount
 
 if TYPE_CHECKING:
@@ -819,7 +819,7 @@ class CardCollection:
     def is_eligible_for_pull(self) -> bool:
 
         if self._pulls <= 0:
-            if self._cooldown is not None and self._cooldown <= datetime.now():
+            if self._cooldown is not None and self._cooldown <= chicago_now():
                 self.reset_cooldown()
             else:
                 return False
@@ -831,7 +831,7 @@ class CardCollection:
 
         self._pulls -= 1
         if self._cooldown is None:
-            self._cooldown = datetime.now() + timedelta(seconds=self.COOLDOWN_SECONDS)
+            self._cooldown = chicago_now() + timedelta(seconds=self.COOLDOWN_SECONDS)
         self.update()
 
 ################################################################################

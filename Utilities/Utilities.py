@@ -36,7 +36,13 @@ if TYPE_CHECKING:
     from Classes import GuildData
 ################################################################################
 
-__all__ = ("Utilities", )
+__all__ = ("Utilities", "chicago_now")
+
+_CHICAGO_TZ = pytz.timezone("US/Central")
+
+def chicago_now() -> datetime:
+    """Return the current naive datetime in Chicago local time (US/Central)."""
+    return datetime.now(tz=_CHICAGO_TZ).replace(tzinfo=None)
 
 TimestampStyle = Literal["f", "F", "d", "D", "t", "T", "R"]
 
@@ -180,7 +186,7 @@ class Utilities:
         if isinstance(timestamp, datetime):
             embed.timestamp = timestamp
         elif timestamp is True:
-            embed.timestamp = datetime.now()
+            embed.timestamp = chicago_now()
 
         if fields is not None:
             if all(isinstance(f, EmbedField) for f in fields):

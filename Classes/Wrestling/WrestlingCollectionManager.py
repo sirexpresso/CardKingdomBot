@@ -9,7 +9,7 @@ from discord import Interaction, User
 
 from Assets import BotImages
 from UI.Common import BasicTextModal, BasicNumberModal
-from Utilities import Utilities as U
+from Utilities import Utilities as U, chicago_now
 from Classes.Enums import Season
 from .WrestlingCardCollection import WrestlingCardCollection
 from .WrestlingTrade import Trade
@@ -354,7 +354,7 @@ class WrestlingCollectionManager:
     def check_cooldowns(self):
 
         for coll in self._collections:
-            if coll.cooldown_dt is not None and coll.cooldown_dt <= datetime.now():
+            if coll.cooldown_dt is not None and coll.cooldown_dt <= chicago_now():
                 coll.reset_cooldown()
 
 ################################################################################

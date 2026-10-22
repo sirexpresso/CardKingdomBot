@@ -8,7 +8,7 @@ from discord import User, SelectOption, Interaction, Forbidden
 
 from Classes.Core.LazyLoadable import LazyUser
 from UI.Common import BasicTextModal, InstructionsInfo, ConfirmCancelView
-from Utilities import Utilities as U
+from Utilities import Utilities as U, chicago_now
 
 if TYPE_CHECKING:
     from Classes import GuildData
@@ -39,7 +39,7 @@ class Trade:
         self._target: LazyUser = LazyUser(self, target_id)
 
         self._offer: List[int] = offer
-        self._dt: datetime = datetime.now()
+        self._dt: datetime = chicago_now()
 
 ################################################################################
     def __eq__(self, other: Trade) -> bool:

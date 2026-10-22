@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING, Dict, Any, Optional
 
+from Utilities import chicago_now
+
 if TYPE_CHECKING:
     pass
 ################################################################################
@@ -47,7 +49,7 @@ class JackpotCard:
     @property
     def is_active(self) -> bool:
 
-        return self._expires_at > datetime.now()
+        return self._expires_at > chicago_now()
 
 ################################################################################
     def to_dict(self) -> Dict[str, Any]:

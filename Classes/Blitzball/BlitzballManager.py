@@ -16,7 +16,7 @@ from Classes.Core.LazyLoadable import LazyChannel
 from Classes.Core.JackpotCard import JackpotCard
 from UI.Common import FroggeSelectView, ConfirmCancelView, BasicNumberModal
 from UI.TradingCardGame import TCGManagerMenuView, BoosterPackOpenView, CooldownMenuView
-from Utilities import Utilities as U
+from Utilities import Utilities as U, chicago_now
 from .CardManager import CardManager
 from .CollectionManager import CollectionManager
 from ..Enums import Weekday, CardRarity, Season
@@ -213,7 +213,7 @@ class BlitzballManager:
 
         self._jackpot = JackpotCard(
             card_index=card.index,
-            expires_at=datetime.now() + timedelta(days=7),
+            expires_at=chicago_now() + timedelta(days=7),
         )
         self.update()
 
@@ -257,7 +257,7 @@ class BlitzballManager:
 ################################################################################
     async def booster(self, interaction: Interaction) -> None:
 
-        if datetime.now().weekday() not in [d.value for d in self.match_days]:
+        if chicago_now().weekday() not in [d.value for d in self.match_days]:
             await interaction.respond("Blitzball matches are not scheduled for today.", ephemeral=True)
             return
 
@@ -313,7 +313,7 @@ class BlitzballManager:
                 canvas.paste(card_image, position, card_image)
             except ValueError:
                 pass
-        date_str = datetime.now().isoformat().replace(":", "_")
+        date_str = chicago_now().isoformat().replace(":", "_")
         filepath = f"CardsImage-{date_str}.png"
         canvas.save(filepath)
 
