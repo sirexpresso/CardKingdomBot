@@ -7,7 +7,7 @@ from discord.ui import InputText
 
 from .FroggeModal import FroggeModal
 from Utilities.ErrorMessage import ErrorMessage
-from Utilities import Utilities as U
+from Utilities.Utilities import Utilities as U
 
 if TYPE_CHECKING:
     from .InstructionsInfo import InstructionsInfo

@@ -165,6 +165,37 @@ class WrestlingManager:
         )
 
 ################################################################################
+    async def auto_set_jackpot(self) -> None:
+
+        import random
+        from datetime import timedelta
+
+        cards = self._cards_mgr.all_cards
+        if not cards:
+            return
+
+        card = random.choice(cards)
+        self._jackpot = JackpotCard(
+            card_index=card.index,
+            expires_at=chicago_now() + timedelta(days=7),
+        )
+        self.update()
+
+        log_channel = await self.log_channel
+        if log_channel is not None:
+            await log_channel.send(
+                embed=U.make_embed(
+                    title="🎰 Weekly Jackpot Auto-Selected!",
+                    description=(
+                        f"**{card.propername}** *({card.rarity.proper_name})* is the new CRW Jackpot card!\n\n"
+                        f"**Bonus:** `{JackpotCard.BONUS} ⚡ Card Shards`\n"
+                        f"**Expires:** {U.format_dt(self._jackpot.expires_at)}"
+                    ),
+                    color=card.rarity.color,
+                )
+            )
+
+################################################################################
     async def set_jackpot(self, interaction: Interaction) -> None:
 
         from datetime import timedelta
