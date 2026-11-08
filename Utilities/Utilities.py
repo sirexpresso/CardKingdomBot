@@ -31,7 +31,6 @@ from discord.abc import GuildChannel
 from Classes.Enums import Timezone
 from .Colors import CustomColor
 from .ErrorMessage import ErrorMessage
-from UI.Common.FroggeMultiMenuSelect import FroggeMultiMenuSelect
 
 if TYPE_CHECKING:
     from Classes import GuildData
@@ -616,6 +615,8 @@ class Utilities:
         channel_prompt: Optional[Embed] = None,
         restrictions: Optional[List[ChannelType]] = None
     ) -> Optional[Union[TextChannel, ForumChannel]]:
+
+        from UI.Common.FroggeMultiMenuSelect import FroggeMultiMenuSelect
 
         options = [
             SelectOption(
